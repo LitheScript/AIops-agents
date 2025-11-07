@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+import logging
 from typing import Callable
 
 from .config import Settings
@@ -77,6 +78,7 @@ from .rate_limiter import TokenBucket
 
 
 _rate_limiter = TokenBucket(rate_per_sec=3.0, capacity=6)
+logger = logging.getLogger(__name__)
 
 
 def handle_get_metrics_list(settings: Settings, payload: dict) -> dict:
@@ -188,11 +190,28 @@ def handle_select_metrics(settings: Settings, payload: dict, get_credential: Cal
         top_k=params.top_k,
     )
 
-    result = service.diagnose_three_stage_selection(
-        user_question=params.question,
-        candidates=params.candidates,
-        top_k=params.top_k,
-    )
+    try:
+        result = service.diagnose_three_stage_selection(
+            user_question=params.question,
+            candidates=params.candidates,
+            top_k=params.top_k,
+        )
+    except (ValueError, KeyError) as e:
+        # Handle LLM response parsing errors gracefully
+        error_msg = str(e)
+        if "reason" in error_msg or "Failed to parse LLM response" in error_msg:
+            # Fallback: return empty selection with error message
+            logger.warning(f"LLM response parsing failed: {e}, returning empty selection")
+            # Create a mock result object with empty metrics
+            class MockResult:
+                def __init__(self):
+                    self.selected_metrics = []
+                    self.diagnosis_summary = f"LLM响应解析失败: {error_msg}。请重试或检查LLM配置。"
+                    self.total_metrics_count = 0
+            
+            result = MockResult()
+        else:
+            raise
 
     # apply label overrides to PromQL examples
     out_items: list[SelectedMetricItem] = []

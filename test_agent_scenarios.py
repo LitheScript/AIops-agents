@@ -41,7 +41,27 @@ try:
     # 模拟一个真实的故障场景
     incident = "API服务响应时间从平均100ms突然飙升到2秒，同时错误率从0.1%增加到5%"
     
+    # 使用北京时间10月22日6点到8点的时间段
+    # 转换为时间戳
+    from datetime import datetime
+    try:
+        import pytz
+        tz = pytz.timezone('Asia/Shanghai')
+        start_time = tz.localize(datetime(2024, 10, 22, 6, 0, 0))
+        end_time = tz.localize(datetime(2024, 10, 22, 8, 0, 0))
+        start_timestamp = start_time.timestamp()
+        end_timestamp = end_time.timestamp()
+        time_description = "10月22日早上6点到8点"
+    except ImportError:
+        # 如果没有pytz，使用UTC时间
+        start_timestamp = 1729555200  # 2024-10-22 06:00:00 UTC+8
+        end_timestamp = 1729562400    # 2024-10-22 08:00:00 UTC+8
+        time_description = "10月22日早上6点到8点"
+    
     print(f"\n📋 故障描述: {incident}")
+    print(f"⏰ 时间范围: {time_description} (北京时间)")
+    print(f"   开始时间: {datetime.fromtimestamp(start_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"   结束时间: {datetime.fromtimestamp(end_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
     print("\n🔍 智能体正在分析...")
     
     result = handle_select_metrics(
@@ -91,16 +111,14 @@ try:
         
         print(f"\n📊 查询指标: {test_metric.get('metric_name')}")
         print(f"   PromQL: {promql}")
-        
-        end_time = time.time()
-        start_time = end_time - 600  # 最近10分钟
+        print(f"   时间范围: {time_description} (北京时间)")
         
         query_result = handle_query_metric_data(
             settings,
             {
                 "query": promql if '{' in promql else test_metric.get('metric_name'),
-                "start": start_time,
-                "end": end_time,
+                "start": start_timestamp,
+                "end": end_timestamp,
                 "step": "30s",
             }
         )
@@ -135,7 +153,8 @@ try:
         {
             "question": incident,
             "top_k": 3,
-            "time_description": "10分钟前",
+            "start": start_timestamp,
+            "end": end_timestamp,
             "step": "30s",
         }
     )
