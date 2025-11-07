@@ -66,3 +66,7 @@ htmlcov/
 .dmypy.json
 dmypy.json
 
+
+# UV virtual environment
+.venv/
+uv.lock

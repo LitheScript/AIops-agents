@@ -27,18 +27,37 @@ AIOps_agents/
 
 ### 1. 安装依赖
 
+**使用UV（推荐，更快）**:
 ```bash
-# 安装所有依赖
+# 创建并激活虚拟环境
+uv venv
+source .venv/bin/activate
+
+# 安装依赖
+uv pip install -r requirements.txt
+
+# 或使用sync（基于pyproject.toml）
+uv sync
+```
+
+**使用pip**:
+```bash
+# 创建虚拟环境
+python3 -m venv venv
+source venv/bin/activate
+
+# 安装依赖
 pip install -r requirements.txt
+```
 
-# 或使用setup.py
-pip install -e .
-
-# 检查依赖是否安装完整
+**检查依赖是否安装完整**:
+```bash
 python check_dependencies.py
 ```
 
-**注意**: 如果遇到依赖安装问题，请参考 `DEPENDENCIES.md` 获取详细安装指南。
+**注意**: 
+- 如果遇到依赖安装问题，请参考 `DEPENDENCIES.md` 获取详细安装指南
+- 如果使用UV，请参考 `UV_GUIDE.md` 和 `UV_INSTALL.md`
 
 ### 2. 配置环境变量
 
