@@ -26,39 +26,51 @@ from .schemas import (
     LabelSet,
 )
 
-# Reuse existing services
-# from src.services import PrometheusClient, MetricCache, create_llm_client
-# from src.services.diagnosis_service import DiagnosisService
+# Import real services from llm_metrics
+import sys
+from pathlib import Path
 
-# Assuming these are provided or mocked in the agent environment
-class PrometheusClient: # Placeholder
-    def __init__(self, endpoint: str):
-        pass
-    def fetch_all_metrics(self):
-        return []
-    def get_active_metric_names(self, window, at_time):
-        return []
-    def query_range(self, query, start, end, step):
-        return {}
+# Add llm_metrics to path if not already there
+llm_metrics_path = Path(__file__).parent.parent.parent / "llm_metrics"
+if str(llm_metrics_path) not in sys.path:
+    sys.path.insert(0, str(llm_metrics_path))
 
-class MetricCache: # Placeholder
-    def __init__(self, cache_file: str, ttl_hours: int):
-        pass
-    def invalidate(self):
-        pass
-    def get(self):
-        return None
-    def set(self, metrics_list):
+try:
+    from src.services import PrometheusClient, MetricCache, create_llm_client
+    from src.services.diagnosis_service import DiagnosisService
+    _USE_REAL_SERVICES = True
+except ImportError:
+    # Fallback to placeholders if llm_metrics not available
+    _USE_REAL_SERVICES = False
+    
+    class PrometheusClient: # Placeholder
+        def __init__(self, endpoint: str):
+            pass
+        def fetch_all_metrics(self):
+            return []
+        def get_active_metric_names(self, window, at_time):
+            return []
+        def query_range(self, query, start, end, step):
+            return {}
+
+    class MetricCache: # Placeholder
+        def __init__(self, cache_file: str, ttl_hours: int):
+            pass
+        def invalidate(self):
+            pass
+        def get(self):
+            return None
+        def set(self, metrics_list):
+            pass
+
+    def create_llm_client(provider, api_key, base_url, model, temperature, max_tokens):
         pass
 
-def create_llm_client(provider, api_key, base_url, model, temperature, max_tokens):
-    pass
-
-class DiagnosisService: # Placeholder
-    def __init__(self, prometheus_client, llm_client, cache, top_k):
-        pass
-    def diagnose_three_stage_selection(self, user_question, candidates, top_k):
-        return {"selected_metrics": [], "diagnosis_summary": "", "total_metrics_count": 0}
+    class DiagnosisService: # Placeholder
+        def __init__(self, prometheus_client, llm_client, cache, top_k):
+            pass
+        def diagnose_three_stage_selection(self, user_question, candidates, top_k):
+            return {"selected_metrics": [], "diagnosis_summary": "", "total_metrics_count": 0}
 
 from .time_parser import parse_time_description
 from .rate_limiter import TokenBucket
@@ -142,18 +154,29 @@ def handle_select_metrics(settings: Settings, payload: dict, get_credential: Cal
 
     api_key = None
     if get_credential:
-        api_key = get_credential("SILICONFLOW_API_KEY") or get_credential("OPENAI_API_KEY")
-    api_key = api_key or settings.siliconflow_api_key
+        api_key = get_credential("MODELSCOPE_API_KEY") or get_credential("SILICONFLOW_API_KEY") or get_credential("OPENAI_API_KEY")
+    api_key = api_key or settings.modelscope_api_key or settings.siliconflow_api_key
     if not api_key:
-        raise RuntimeError("missing_api_key: SILICONFLOW_API_KEY/OPENAI_API_KEY not provided")
+        raise RuntimeError("missing_api_key: MODELSCOPE_API_KEY/SILICONFLOW_API_KEY/OPENAI_API_KEY not provided")
 
     prom = PrometheusClient(endpoint=settings.prometheus_endpoint)
     cache = MetricCache(cache_file=".metric_cache.json", ttl_hours=settings.cache_ttl_hours)
+    
+    # Determine provider and base_url
+    if settings.modelscope_api_key or (get_credential and get_credential("MODELSCOPE_API_KEY")):
+        provider = "modelscope"
+        base_url = settings.modelscope_base_url
+        model = settings.modelscope_model
+    else:
+        provider = "siliconflow"
+        base_url = settings.siliconflow_base_url
+        model = settings.siliconflow_model
+    
     llm = create_llm_client(
-        provider="siliconflow",
+        provider="openai",  # ModelScope uses OpenAI-compatible API
         api_key=api_key,
-        base_url=settings.siliconflow_base_url,
-        model=settings.siliconflow_model,
+        base_url=base_url,
+        model=model,
         temperature=0.7,
         max_tokens=4096,
     )

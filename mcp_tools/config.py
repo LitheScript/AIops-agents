@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     siliconflow_model: str = "deepseek-ai/DeepSeek-V2.5"
     openai_api_key: Optional[str] = None
     
+    # ModelScope settings
+    modelscope_api_key: Optional[str] = None
+    modelscope_base_url: str = "https://api-inference.modelscope.cn/v1/chat/completions"
+    modelscope_model: str = "Qwen/Qwen3-Next-80B-A3B-Thinking"
+    
     # Cache settings
     cache_ttl_hours: int = 24
     
