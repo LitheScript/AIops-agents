@@ -28,8 +28,17 @@ AIOps_agents/
 ### 1. 安装依赖
 
 ```bash
+# 安装所有依赖
 pip install -r requirements.txt
+
+# 或使用setup.py
+pip install -e .
+
+# 检查依赖是否安装完整
+python check_dependencies.py
 ```
+
+**注意**: 如果遇到依赖安装问题，请参考 `DEPENDENCIES.md` 获取详细安装指南。
 
 ### 2. 配置环境变量
 
