@@ -5,13 +5,37 @@ import numpy as np
 from datetime import datetime
 import json
 import os
+from pathlib import Path
 
 from ..part1_basic_react.tools import initialize_tools, get_prometheus_timeseries_data
 from ...mcp_tools.config import Settings
 
+# Import RAG components
+try:
+    from langchain_community.vectorstores import FAISS
+    from langchain_openai import OpenAIEmbeddings
+    from langchain_core.documents import Document
+    HAS_RAG_LIBS = True
+except ImportError:
+    HAS_RAG_LIBS = False
 
-# Global settings
+# Import Prometheus client for getting metrics
+import sys
+llm_metrics_path = Path(__file__).parent.parent.parent.parent / "llm_metrics"
+if str(llm_metrics_path) not in sys.path:
+    sys.path.insert(0, str(llm_metrics_path))
+
+try:
+    from src.services import PrometheusClient, MetricCache
+    from src.models import PrometheusMetric
+    HAS_PROMETHEUS = True
+except ImportError:
+    HAS_PROMETHEUS = False
+
+
+# Global settings and vector store
 _settings: Optional[Settings] = None
+_metrics_vector_store = None
 
 
 def initialize_part2_tools(settings: Settings):
@@ -19,6 +43,127 @@ def initialize_part2_tools(settings: Settings):
     global _settings
     _settings = settings
     initialize_tools(settings)
+    
+    # Initialize metrics vector store if RAG libs available
+    if HAS_RAG_LIBS:
+        _ensure_metrics_indexed()
+
+
+def _ensure_metrics_indexed():
+    """确保指标已索引到向量存储。如果未索引，自动索引。"""
+    global _metrics_vector_store, _settings
+    
+    if not HAS_RAG_LIBS or _settings is None:
+        return
+    
+    vector_store_path = os.path.join(_settings.vector_store_path, "metrics_faiss_index")
+    metrics_index_path = os.path.join(_settings.vector_store_path, "metrics_index.json")
+    
+    # 检查向量存储是否存在
+    if os.path.exists(vector_store_path) and os.path.exists(metrics_index_path):
+        try:
+            embeddings = OpenAIEmbeddings(
+                model=_settings.embedding_model,
+                openai_api_key=_settings.openai_api_key or _settings.siliconflow_api_key,
+            )
+            _metrics_vector_store = FAISS.load_local(
+                vector_store_path,
+                embeddings,
+                allow_dangerous_deserialization=True
+            )
+            return
+        except Exception as e:
+            print(f"Warning: Failed to load metrics vector store: {e}, will re-index")
+    
+    # 如果不存在，自动索引
+    index_metrics_to_vector_store()
+
+
+def index_metrics_to_vector_store(force_refresh: bool = False):
+    """
+    将Prometheus指标索引到向量存储，用于RAG搜索。
+    
+    Args:
+        force_refresh: 是否强制重新索引
+    """
+    global _metrics_vector_store, _settings
+    
+    if not HAS_RAG_LIBS or not HAS_PROMETHEUS:
+        print("Warning: RAG libraries or Prometheus client not available, skipping indexing")
+        return
+    
+    if _settings is None:
+        raise RuntimeError("Settings not initialized")
+    
+    vector_store_path = os.path.join(_settings.vector_store_path, "metrics_faiss_index")
+    metrics_index_path = os.path.join(_settings.vector_store_path, "metrics_index.json")
+    
+    # 如果已存在且不强制刷新，跳过
+    if not force_refresh and os.path.exists(vector_store_path) and os.path.exists(metrics_index_path):
+        return
+    
+    print("Indexing metrics to vector store...")
+    
+    # 获取所有指标
+    cache = MetricCache(cache_file=".metric_cache.json", ttl_hours=_settings.cache_ttl_hours)
+    client = PrometheusClient(endpoint=_settings.prometheus_endpoint)
+    
+    metrics_list = cache.get()
+    if metrics_list is None or force_refresh:
+        metrics_list = client.fetch_all_metrics()
+        cache.set(metrics_list)
+    
+    if not metrics_list:
+        print("Warning: No metrics found, skipping indexing")
+        return
+    
+    # 创建文档列表
+    documents = []
+    metrics_data = []
+    
+    for metric in metrics_list:
+        # 构建文档内容：指标名称 + 描述
+        content = f"Metric: {metric.name}"
+        if metric.help:
+            content += f"\nDescription: {metric.help}"
+        if metric.type:
+            content += f"\nType: {metric.type.value}"
+        if metric.unit:
+            content += f"\nUnit: {metric.unit}"
+        
+        documents.append(Document(
+            page_content=content,
+            metadata={
+                "metric_name": metric.name,
+                "type": metric.type.value if metric.type else "unknown",
+                "unit": metric.unit or "",
+            }
+        ))
+        
+        metrics_data.append({
+            "name": metric.name,
+            "help": metric.help or "",
+            "type": metric.type.value if metric.type else "unknown",
+            "unit": metric.unit or "",
+        })
+    
+    # 创建向量存储
+    embeddings = OpenAIEmbeddings(
+        model=_settings.embedding_model,
+        openai_api_key=_settings.openai_api_key or _settings.siliconflow_api_key,
+    )
+    
+    _metrics_vector_store = FAISS.from_documents(documents, embeddings)
+    
+    # 保存向量存储
+    os.makedirs(_settings.vector_store_path, exist_ok=True)
+    _metrics_vector_store.save_local(vector_store_path)
+    
+    # 保存指标元数据（用于回退）
+    with open(metrics_index_path, 'w', encoding='utf-8') as f:
+        json.dump(metrics_data, f, indent=2, ensure_ascii=False)
+    
+    print(f"✅ Indexed {len(metrics_list)} metrics to vector store")
 
 
 @tool
@@ -39,48 +184,100 @@ def find_relevant_metrics(query: str, top_k: int = 10) -> List[str]:
     if _settings is None:
         raise RuntimeError("Tools not initialized. Call initialize_part2_tools() first.")
     
-    # Check if vector store exists
-    vector_store_path = _settings.vector_store_path
-    metrics_index_path = os.path.join(vector_store_path, "metrics_index.json")
+    global _metrics_vector_store
     
-    if not os.path.exists(metrics_index_path):
-        # If index doesn't exist, fallback to simple text matching
-        # In production, this should trigger an indexing pipeline
-        return _fallback_text_search(query, top_k)
+    # 确保向量存储已初始化
+    if HAS_RAG_LIBS:
+        _ensure_metrics_indexed()
     
-    # Load metrics index
-    with open(metrics_index_path, 'r') as f:
-        metrics_data = json.load(f)
+    # 如果向量存储可用，使用向量搜索
+    if _metrics_vector_store is not None:
+        try:
+            # 执行向量相似度搜索
+            results = _metrics_vector_store.similarity_search_with_score(query, k=top_k)
+            
+            # 提取指标名称
+            metrics = [doc.metadata.get("metric_name", "") for doc, score in results]
+            metrics = [m for m in metrics if m]  # 过滤空值
+            
+            if metrics:
+                return metrics
+        except Exception as e:
+            print(f"Warning: Vector search failed: {e}, falling back to text search")
     
-    # Simple semantic search (in production, use proper vector DB)
-    # For now, use keyword matching as placeholder
-    query_lower = query.lower()
-    scored_metrics = []
-    
-    for metric in metrics_data:
-        name = metric.get("name", "").lower()
-        help_text = metric.get("help", "").lower()
-        score = 0
-        
-        # Simple keyword matching
-        for word in query_lower.split():
-            if word in name:
-                score += 2
-            if word in help_text:
-                score += 1
-        
-        if score > 0:
-            scored_metrics.append((score, metric["name"]))
-    
-    # Sort by score and return top_k
-    scored_metrics.sort(reverse=True, key=lambda x: x[0])
-    return [m[1] for m in scored_metrics[:top_k]]
+    # 回退到文本搜索
+    return _fallback_text_search(query, top_k)
 
 
 def _fallback_text_search(query: str, top_k: int) -> List[str]:
-    """Fallback text search when vector store is not available."""
-    # This is a placeholder - in production, this should query Prometheus
-    # For now, return empty list
+    """回退文本搜索：当向量存储不可用时使用关键词匹配。"""
+    if _settings is None:
+        return []
+    
+    # 尝试从缓存的指标索引文件读取
+    metrics_index_path = os.path.join(_settings.vector_store_path, "metrics_index.json")
+    
+    if os.path.exists(metrics_index_path):
+        try:
+            with open(metrics_index_path, 'r', encoding='utf-8') as f:
+                metrics_data = json.load(f)
+            
+            query_lower = query.lower()
+            scored_metrics = []
+            
+            for metric in metrics_data:
+                name = metric.get("name", "").lower()
+                help_text = metric.get("help", "").lower()
+                score = 0
+                
+                # 关键词匹配
+                for word in query_lower.split():
+                    if word in name:
+                        score += 2
+                    if word in help_text:
+                        score += 1
+                
+                if score > 0:
+                    scored_metrics.append((score, metric["name"]))
+            
+            scored_metrics.sort(reverse=True, key=lambda x: x[0])
+            return [m[1] for m in scored_metrics[:top_k]]
+        except Exception:
+            pass
+    
+    # 如果都不可用，尝试从Prometheus获取并搜索
+    if HAS_PROMETHEUS:
+        try:
+            cache = MetricCache(cache_file=".metric_cache.json", ttl_hours=_settings.cache_ttl_hours)
+            client = PrometheusClient(endpoint=_settings.prometheus_endpoint)
+            
+            metrics_list = cache.get()
+            if metrics_list is None:
+                metrics_list = client.fetch_all_metrics()
+                cache.set(metrics_list)
+            
+            query_lower = query.lower()
+            scored_metrics = []
+            
+            for metric in metrics_list[:200]:  # 限制搜索范围
+                name = metric.name.lower()
+                help_text = (metric.help or "").lower()
+                score = 0
+                
+                for word in query_lower.split():
+                    if word in name:
+                        score += 2
+                    if word in help_text:
+                        score += 1
+                
+                if score > 0:
+                    scored_metrics.append((score, metric.name))
+            
+            scored_metrics.sort(reverse=True, key=lambda x: x[0])
+            return [m[1] for m in scored_metrics[:top_k]]
+        except Exception:
+            pass
+    
     return []
 
 
@@ -219,12 +416,100 @@ def _cross_correlation(series1: List[float], series2: List[float]) -> float:
 
 def _get_candidate_metrics(base_metric: str) -> List[str]:
     """
-    Get candidate metrics for correlation analysis.
-    In production, this should use find_relevant_metrics or a metric discovery service.
+    获取候选指标用于相关性分析。
+    
+    策略：
+    1. 从base_metric提取服务/标签信息
+    2. 使用find_relevant_metrics查找相关指标
+    3. 从服务依赖关系获取相关服务的指标
+    4. 如果都不可用，返回所有活跃指标（限制数量）
+    
+    Args:
+        base_metric: 基础指标名称（可能包含标签，如 'http_requests_total{service="api"}'）
+    
+    Returns:
+        候选指标名称列表
     """
-    # Extract service/label from base_metric if possible
-    # This is a placeholder - in production, implement proper metric discovery
-    return []
+    if _settings is None:
+        return []
+    
+    candidates = set()
+    
+    # 策略1: 从base_metric提取关键词，使用find_relevant_metrics查找相关指标
+    try:
+        # 提取指标名称（去除标签）
+        metric_name_only = base_metric.split("{")[0].strip()
+        
+        # 提取可能的服务名（从标签中）
+        service_name = None
+        if "{" in base_metric and "service" in base_metric:
+            import re
+            match = re.search(r'service="([^"]+)"', base_metric)
+            if match:
+                service_name = match.group(1)
+        
+        # 使用find_relevant_metrics查找相关指标
+        # 构建查询：使用指标名称的关键部分
+        query_parts = metric_name_only.split("_")
+        if len(query_parts) > 1:
+            # 使用指标名称的关键词
+            query = " ".join(query_parts[-2:])  # 使用最后两个部分
+            relevant = find_relevant_metrics(query, top_k=20)
+            candidates.update(relevant)
+        
+        # 如果提取到服务名，也搜索服务相关指标
+        if service_name:
+            service_metrics = find_relevant_metrics(f"{service_name} metrics", top_k=15)
+            candidates.update(service_metrics)
+            
+            # 从服务依赖获取相关服务的指标
+            deps = get_service_dependencies(service_name)
+            for upstream_service in deps.get("upstream", []):
+                upstream_metrics = find_relevant_metrics(f"{upstream_service} metrics", top_k=10)
+                candidates.update(upstream_metrics)
+            for downstream_service in deps.get("downstream", []):
+                downstream_metrics = find_relevant_metrics(f"{downstream_service} metrics", top_k=10)
+                candidates.update(downstream_metrics)
+    except Exception as e:
+        print(f"Warning: Failed to get candidates from find_relevant_metrics: {e}")
+    
+    # 策略2: 如果候选太少，从Prometheus获取活跃指标
+    if len(candidates) < 10 and HAS_PROMETHEUS:
+        try:
+            cache = MetricCache(cache_file=".metric_cache.json", ttl_hours=_settings.cache_ttl_hours)
+            client = PrometheusClient(endpoint=_settings.prometheus_endpoint)
+            
+            # 获取活跃指标
+            active_names = client.get_active_metric_names("1h", None)
+            
+            # 添加与base_metric相似名称的指标
+            base_name = base_metric.split("{")[0].strip()
+            base_parts = set(base_name.split("_"))
+            
+            for metric_name in active_names:
+                if metric_name == base_name:
+                    continue
+                
+                # 计算名称相似度（共享部分）
+                metric_parts = set(metric_name.split("_"))
+                common_parts = base_parts & metric_parts
+                
+                # 如果有共同部分，添加到候选
+                if len(common_parts) >= 2:  # 至少2个共同部分
+                    candidates.add(metric_name)
+                
+                # 限制候选数量
+                if len(candidates) >= 50:
+                    break
+        except Exception as e:
+            print(f"Warning: Failed to get active metrics: {e}")
+    
+    # 移除base_metric本身
+    base_name_only = base_metric.split("{")[0].strip()
+    candidates.discard(base_name_only)
+    candidates.discard(base_metric)
+    
+    return list(candidates)[:50]  # 限制最多50个候选
 
 
 @tool
@@ -259,5 +544,6 @@ __all__ = [
     "find_relevant_metrics",
     "find_correlated_metrics",
     "get_service_dependencies",
+    "index_metrics_to_vector_store",
 ]
 

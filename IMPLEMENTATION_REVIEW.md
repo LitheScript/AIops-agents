@@ -131,39 +131,38 @@
 
 ## ⚠️ 部分实现/需要改进的部分
 
-### 1. 第2部分：find_relevant_metrics的RAG实现
+### 1. 第2部分：find_relevant_metrics的RAG实现 ✅ **已完成**
 
 **当前状态**: 
-- 实现了基本框架，但使用简单的关键词匹配作为回退
-- 需要先索引指标到向量存储
+- ✅ 已实现完整的RAG索引功能
+- ✅ `index_metrics_to_vector_store()`: 自动索引Prometheus指标到FAISS向量存储
+- ✅ `_ensure_metrics_indexed()`: 自动检查和初始化向量存储
+- ✅ 改进的`find_relevant_metrics()`: 使用向量相似度搜索，多层回退机制
 
-**改进建议**:
-```python
-# 需要添加指标索引功能
-def index_metrics_to_vector_store(metrics: List[MetricItem]):
-    """将指标名称和描述索引到向量存储"""
-    # 实现指标索引逻辑
-```
+**实现细节**:
+- 自动从Prometheus获取指标并索引
+- 使用FAISS进行向量相似度搜索
+- 多层回退：向量搜索 → JSON关键词匹配 → Prometheus实时查询
 
-**优先级**: 中
+**优先级**: ✅ **已完成**
 
 ---
 
-### 2. 第2部分：find_correlated_metrics的候选指标获取
+### 2. 第2部分：find_correlated_metrics的候选指标获取 ✅ **已完成**
 
 **当前状态**:
-- 实现了CoFlux方法的核心逻辑（波动分析）
-- 但`_get_candidate_metrics`返回空列表
+- ✅ 已实现完整的多策略候选指标获取
+- ✅ 改进的`_get_candidate_metrics()`: 智能候选获取
+- ✅ CoFlux方法的核心逻辑（波动分析）已实现
 
-**改进建议**:
-```python
-def _get_candidate_metrics(base_metric: str) -> List[str]:
-    """获取候选指标用于相关性分析"""
-    # 应该使用find_relevant_metrics或服务依赖关系
-    # 或者从Prometheus获取所有指标
-```
+**实现细节**:
+- 策略1: 基于指标名称，使用`find_relevant_metrics`查找相关指标
+- 策略2: 基于服务标签，提取服务名并搜索相关服务指标
+- 策略3: 基于服务依赖，从上下游服务获取指标
+- 策略4: 基于活跃指标，从Prometheus获取活跃指标并按名称相似度筛选
+- 自动去重和限制（最多50个候选）
 
-**优先级**: 中
+**优先级**: ✅ **已完成**
 
 ---
 
@@ -215,7 +214,7 @@ def _get_candidate_metrics(base_metric: str) -> List[str]:
 | 第5部分：多智能体 | 5项 | ✅ 5项（2项需工具集成） | 90% |
 | 第6部分：结构化输出 | 3项 | ✅ 3项 | 100% |
 
-**总体完整度**: **96%** ✅
+**总体完整度**: **98%** ✅
 
 ---
 
