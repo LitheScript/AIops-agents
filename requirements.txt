@@ -1,0 +1,31 @@
+# Core dependencies
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.20
+langgraph>=0.0.20
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# Vector store and embeddings
+faiss-cpu>=1.7.4
+openai>=1.12.0
+
+# Document loaders
+unstructured>=0.11.0
+pypdf>=4.0.0
+
+# Time parsing
+pytz>=2024.1
+python-dateutil>=2.8.2
+
+# Data processing
+numpy>=1.24.0
+pandas>=2.0.0
+
+# HTTP client for Prometheus
+requests>=2.31.0
+httpx>=0.25.0
+
+# Utilities
+python-dotenv>=1.0.0
+
