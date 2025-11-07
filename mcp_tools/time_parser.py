@@ -1,8 +1,13 @@
 """Time description parser for natural language time expressions."""
 from datetime import datetime, timedelta
-import pytz
 import re
 from typing import Tuple, Optional
+
+try:
+    import pytz
+    HAS_PYTZ = True
+except ImportError:
+    HAS_PYTZ = False
 
 
 def parse_time_description(time_desc: str, tz_name: str = "Asia/Shanghai") -> Tuple[float, float]:
@@ -21,8 +26,12 @@ def parse_time_description(time_desc: str, tz_name: str = "Asia/Shanghai") -> Tu
     Returns:
         Tuple of (start_timestamp, end_timestamp) as Unix timestamps
     """
-    tz = pytz.timezone(tz_name)
-    now = datetime.now(tz)
+    if HAS_PYTZ:
+        tz = pytz.timezone(tz_name)
+        now = datetime.now(tz)
+    else:
+        # Fallback to UTC if pytz not available
+        now = datetime.now()
     
     # Pattern matching for Chinese time expressions
     patterns = [
