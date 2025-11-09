@@ -1,0 +1,93 @@
+graph TB
+    subgraph Phase1["阶段1: 快速启动 - 基础ReAct智能体实现"]
+        direction TB
+        A1["用户输入<br/>故障描述<br/>例: API服务延迟飙升"] --> A2["LLM Agent接收<br/>解析用户意图"]
+        A2 --> A3["调用工具: get_prometheus_metrics_list<br/>获取所有可用指标"]
+        A3 --> A4["调用工具: select_topk_and_event_related_metrics<br/>LLM选择Top-K相关指标"]
+        A4 --> A5["调用工具: get_prometheus_timeseries_data<br/>查询选中指标的时间序列"]
+        A5 --> A6["LLM分析数据<br/>生成Thought和Action"]
+        A6 --> A7["生成初步诊断结果"]
+        A7 --> A8{"是否需要<br/>更多信息?"}
+        A8 -->|是| A3
+        A8 -->|否| A9["返回诊断结果"]
+    end
+
+    subgraph Phase2["阶段2: 鲁棒工具设计 - AI友好原语"]
+        direction TB
+        B1["重构工具层<br/>使其更加原子化"] --> B2["实现find_relevant_metrics<br/>基于向量搜索的语义指标查找<br/>输入: 自然语言查询<br/>输出: 相关指标列表"]
+        B2 --> B3["实现find_correlated_metrics<br/>基于CoFlux算法的相关性分析<br/>输入: 基准指标+时间范围<br/>输出: Top-N相关指标"]
+        B3 --> B4["实现detect_anomalies_in_metrics<br/>集成异常检测算法<br/>RCF/Prophet/MAD等"]
+        B4 --> B5["实现get_service_dependencies<br/>查询服务依赖关系图<br/>从CMDB/服务发现获取"]
+        B5 --> B6["工具原子化完成<br/>每个工具职责单一"]
+    end
+
+    subgraph Phase3["阶段3: 专家知识集成 - RAG与上下文"]
+        direction TB
+        C1["构建AIOps知识库"] --> C2["索引历史RCA文档<br/>来源: Jira/ServiceNow/Markdown<br/>策略: 语义搜索+元数据过滤"]
+        C2 --> C3["索引技术文档<br/>Runbooks/故障排除指南<br/>PDF/Markdown格式"]
+        C3 --> C4["索引架构图<br/>多模态RAG支持<br/>表格/图像处理"]
+        C4 --> C5["实现query_aiops_knowledge_base工具<br/>混合检索器"]
+        C5 --> C6["知识库就绪<br/>支持语义查询和元数据过滤"]
+    end
+
+    subgraph Phase4["阶段4: 高级推理与验证 - 智能体大脑增强"]
+        direction TB
+        D1["SRE系统提示设计"] --> D2["角色设定: SRE专家<br/>方法论: 观察-假设-计划-行动-反思<br/>约束: 禁止猜测/需要因果证据"]
+        D2 --> D3["实现Reflexion循环<br/>在LangGraph中添加reflect节点"]
+        D3 --> D4["自我评估机制<br/>根据Observation改进计划"]
+        D4 --> D5["实现TSC机制<br/>并行运行N次推理轨迹<br/>temperature > 0"]
+        D5 --> D6["轨迹聚合<br/>基于共识机制<br/>得出鲁棒结论"]
+        D6 --> D7["注入Flow-of-Action<br/>强制调用知识库查找SOP<br/>在SOP指导下推理"]
+    end
+
+    subgraph Phase5["阶段5: 扩展与专业化 - 多智能体集群"]
+        direction TB
+        E1["MCP服务器化"] --> E2["Prometheus-MCP-Server<br/>指标和查询服务"]
+        E1 --> E3["Kubernetes-MCP-Server<br/>K8s资源查询"]
+        E1 --> E4["Loki-MCP-Server<br/>日志查询服务"]
+        E2 --> E5["构建Sherlock架构"]
+        E3 --> E5
+        E4 --> E5
+        E5 --> E6["OrchestratorAgent<br/>总包商: 任务路由和综合"]
+        E6 --> E7["ObservabilityAgent<br/>工具: Prometheus/Loki MCP"]
+        E6 --> E8["DiagnosticAgent<br/>工具: Kubernetes MCP"]
+        E6 --> E9["PersistenceAgent<br/>工具: DynamoDB/SQL MCP"]
+        E6 --> E10["KnowledgeAgent<br/>工具: RAG知识库"]
+        E7 --> E11["智能体协作<br/>任务移交和结果综合"]
+        E8 --> E11
+        E9 --> E11
+        E10 --> E11
+    end
+
+    subgraph Phase6["阶段6: 生产就绪 - RCA报告与反馈循环"]
+        direction TB
+        F1["定义RootCauseReport模型<br/>Pydantic结构化输出"] --> F2["字段定义<br/>incident_id<br/>primary_root_cause<br/>confidence_score<br/>summary<br/>supporting_evidence<br/>recommended_actions"]
+        F2 --> F3["强制JSON格式验证<br/>with_structured_output"]
+        F3 --> F4["生成RCA报告<br/>结构化、可验证"]
+        F4 --> F5["人工验证"]
+        F5 -->|正确| F6["索引到知识库<br/>作为新的历史RCA"]
+        F5 -->|错误| F7["反馈改进<br/>更新模型和提示"]
+        F6 --> F8["持续学习循环<br/>知识库不断丰富"]
+    end
+
+    A9 --> B1
+    B6 --> C1
+    C6 --> D1
+    D7 --> E1
+    E11 --> F1
+    F8 -.反馈改进.-> A2
+
+    style Phase1 fill:#E8F5E9,stroke:#4CAF50,stroke-width:3px
+    style Phase2 fill:#FFF9C4,stroke:#FFC107,stroke-width:3px
+    style Phase3 fill:#E3F2FD,stroke:#2196F3,stroke-width:3px
+    style Phase4 fill:#F3E5F5,stroke:#9C27B0,stroke-width:3px
+    style Phase5 fill:#E0F7FA,stroke:#00BCD4,stroke-width:3px
+    style Phase6 fill:#FCE4EC,stroke:#E91E63,stroke-width:3px
+
+    style A1 fill:#4CAF50,stroke:#388E3C,stroke-width:2px,color:#fff
+    style A9 fill:#4CAF50,stroke:#388E3C,stroke-width:2px,color:#fff
+    style B6 fill:#FFC107,stroke:#FFA000,stroke-width:2px,color:#333
+    style C6 fill:#2196F3,stroke:#1976D2,stroke-width:2px,color:#fff
+    style D7 fill:#9C27B0,stroke:#7B1FA2,stroke-width:2px,color:#fff
+    style E11 fill:#00BCD4,stroke:#0097A7,stroke-width:2px,color:#fff
+    style F8 fill:#E91E63,stroke:#C2185B,stroke-width:2px,color:#fff

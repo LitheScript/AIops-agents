@@ -1,0 +1,1344 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{space}{xeCJK}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \ifXeTeX
+    \usepackage{xeCJK}
+    \setCJKmainfont[]{Songti SC}
+  \fi
+  \ifLuaTeX
+    \usepackage[]{luatexja-fontspec}
+    \setmainjfont[]{Songti SC}
+  \fi
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+{
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+中恒-同济前阶段合作成果总结
+
+同济大学软件工程实验室
+
+二〇二五年十一月〇七日
+
+\subsection{异常检测算法}\label{ux5f02ux5e38ux68c0ux6d4bux7b97ux6cd5}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1185}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1244}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4804}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+术语
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+英文
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+定义
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PDrain & Parallel Drain & 一种为大规模日志解析优化的并行日志结构化算法，基于原始 Drain 算法改进，支持多进程处理、动态哈希索引与增量模板更新。 \\
+Drain & --- & 一种基于固定深度前缀树的在线日志解析算法（He et al., 2017），通过日志长度和前缀 Token 聚类生成结构化模板。 \\
+日志模板 & Log Template & 对动态日志消息进行泛化后的抽象模式，其中可变部分（如 IP、时间、数值）被归一化为通配符 \textless*\textgreater。 \\
+KeyLLM & --- & 一种基于大语言模型（LLM）的日志关键词提取方法，专为日志异常语义识别设计，支持关键词抽取与异常类型标注。 \\
+关键词融合机制 & Keyword Fusion Mechanism & 在日志解析阶段引入外部关键词库（领域词 + 通用异常词），用于增强模板的异常识别能力与语义准确性。 \\
+领域关键词库 & Domain-specific Keyword Library & 从系统依赖的第三方组件（如 HTTP 客户端、MySQL、GFS）中提取的具有明确技术语义的关键词集合。 \\
+通用异常关键词库 & Generic Anomaly Keyword Library & 基于行业经验构建的、表征典型故障模式的关键词集合，如 ``timeout''、``fail''、``error''、``block'' 等。 \\
+长尾阻塞 & Long-tail Blocking & 少数请求因极端输入或路径导致处理时间异常延长，阻塞资源并引发级联超时的现象。 \\
+前缀树 & Prefix Tree / Trie & 一种树形数据结构，用于高效存储和检索字符串前缀，在 PDrain 中用于管理日志模板的层次化结构。 \\
+滑动窗口统计 & Sliding Window Statistics & 在时间序列上以固定窗口长度动态计算指标（如模板出现频次），用于检测异常突增或模式变化。 \\
+指数退避重试 & Exponential Backoff Retry & 一种 API 调用失败后的重试策略，每次重试间隔按指数增长（如 2ⁿ 秒），并辅以随机抖动防止雪崩。 \\
+\end{longtable}
+}
+
+在复杂分布式系统中，故障往往由少数异常请求通过资源竞争机制放大为全局性性能退化。传统的基于阈值告警或人工排查的方法，在面对``静默型''长尾阻塞等场景时，响应滞后且效率低下。为此，我们构建了一套以日志为核心、自动化驱动的异常检测方法论，其目标是将非结构化的原始日志，转化为具有时间维度、语义标签与可解释性的异常信号。该方法论遵循``结构化 → 语义化 → 时序化''的三级演进逻辑，形成一个闭环的智能分析流水线。
+
+1.1 流程说明
+
+\textbf{结构化解析（Parsing）}\\
+首先，利用 PDrain 算法对原始日志进行高效并行解析。该阶段将动态内容（如IP、时间戳、数值）归一化为通配符 \textless*\textgreater，生成高泛化性的日志模板（Log Template），实现日志去噪与模式抽象。例如，多条形如 "Invoke ctlgo timeout after 8000ms" 的日志被聚类为单一模板 "Invoke ctlgo timeout"。
+
+\textbf{语义识别（Semantic Labeling）}\\
+在获得结构化模板后，引入 KeyLLM 关键词提取机制。该阶段并非简单匹配规则，而是借助大语言模型（LLM）的语义理解能力，对每个模板执行双重判断：
+
+\textbf{是否属于异常日志？}
+
+若是，则输出结构化标签：{[}异常类型, 关键词1, 关键词2, ...{]}\\
+例如，模板 "ErrorCode: T3001, ErrorMessage: MatchFail" 被标注为 {[}组件异常, T3001, MatchFail{]}。此步骤将日志从``文本模式''提升至``语义特征''层面。
+
+时序异常检测（Temporal Anomaly Detection）\\
+最后，对每个带标签的日志模板，按固定时间窗口（如1分钟）统计其出现频次，构建模板级时间序列。通过滑动窗口分析，自动检测频次的瞬时爆发、骤降或模式偏移。例如，模板 "Invoke ctlgo timeout" 在 07:00:30 出现尖锐峰值，即被识别为关键异常事件。
+
+1.2 方法论优势
+
+\begin{itemize}
+\item
+  自动化闭环：全程无需人工定义规则，从原始日志到异常事件实现端到端自动产出。
+\item
+  高信噪比：结构化与语义化双重过滤，显著降低噪声干扰，聚焦真实异常信号。
+\item
+  强可解释性：输出结果包含时间窗口、原始模板、异常类型与关键词，直接支持根因推演。
+\item
+  工程可落地：各模块均经过生产环境验证，具备高吞吐、高鲁棒性与增量处理能力。
+\end{itemize}
+
+本方法论已在2025年10月22日的HTTP 504大规模超时事件中成功应用，精准定位到由Detection阶段长尾请求引发的级联阻塞故障，验证了其在真实复杂场景中的有效性与实用性。后续章节将分别详述 PDrain 与 KeyLLM 的关键技术实现。
+
+\subsection{PDrain 算法}\label{pdrain-ux7b97ux6cd5}
+
+PDrain 是我们为应对生产环境中高吞吐、大规模日志解析需求而设计的并行日志结构化算法，其基础为一种基于固定深度前缀树的在线日志解析方法。Drain 的核心逻辑是利用日志长度与前缀 Token 序列作为索引特征，将动态生成的日志消息（如 "Error connecting to DB at 192.168.1.101:3306"）聚类为结构化的日志模板（如 "Error connecting to DB at \textless*\textgreater:\textless*\textgreater"），从而实现日志去噪与模式抽象。
+
+然而，原始 Drain 算法采用单线程串行处理，在面对日均百万级以上的日志量时存在显著性能瓶颈。为此，PDrain 在以下三个方面进行了关键优化：
+
+多进程并行处理架构：通过 ProcessPoolExecutor 将原始日志数据动态切片，并分配给多个独立解析进程。每个进程维护临时的解析状态，完成本地聚类后，结果被统一聚合并更新至全局解析树。该设计充分利用多核 CPU 资源，在 520 万条日志的数据集上实现了分钟级处理能力。
+
+动态哈希分区与快速匹配机制：在单进程内，算法为每条日志生成复合索引键，由日志长度与前 N 层非数值 Token（数值部分统一归一化为 \textless*\textgreater）组成。该键用于哈希定位候选模板集合，将模板匹配复杂度从 O(n) 降至 O(1)。同时，在匹配阶段引入关键词强制一致性规则：若日志中包含来自 HTTP 客户端、MySQL、GFS 等核心组件的关键词（如 timeout、connect），则要求模板中对应位置必须完全一致，否则视为不匹配。该机制显著提升了模板的语义准确性。
+
+前缀树增量更新与持久化：PDrain 维护一个全局前缀树模型，支持新日志模板的增量式合并（通过 update\_parsing\_tree 接口），无需对历史数据重解析。解析树与日志簇（LogCluster）可序列化为 .pkl 文件，实现模型状态的持久化与快速加载，适用于长期运维场景。
+
+综上，PDrain 通过并行化处理、智能索引与增量更新，构建了一个高效、可扩展的日志预处理管道，为后续的异常检测提供了高质量的结构化输入。
+
+伪代码描述：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1004}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5673}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Algorithm:
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+并行日志解析主流程
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 输入：log\_file,max\_process\_num,max\_data\_num,config \\
+2 & 输出：parsed\_clusters,parsing\_tree \\
+3 & 初始化解析器：parser ← LogParser(config) \\
+4 & 加载数据：dataloader ← CSVDataloader(log\_file, max\_data\_num) \\
+5 & 创建进程池：pool，工作进程数为 max\_process\_num \\
+6 & 对每一批 log\_data 执行（来自 dataloader.load\_data()）： \\
+7 & 初始化子数据列表：sub\_data ← {[}{]} \\
+8 & 计算分块大小：chunk\_size ← ⌈log\_data 长度 / max\_process\_num⌉ \\
+9 & 从 i = 0 开始，步长为 chunk\_size，遍历 log\_data： \\
+10 & 截取数据块：chunk ← log\_data{[}i : i + chunk\_size{]} \\
+11 & 将块加入子数据：sub\_data.Append(chunk) \\
+12 & 并行解析：parsed\_clusters ← pool.map(parser.parallel\_parse, sub\_data) \\
+13 & 合并结果：merged\_clusters ← {[}{]} \\
+14 & 遍历每个 cluster\_list in parsed\_clusters： \\
+15 & 将聚类结果扩展到总列表：merged\_clusters.Extend(cluster\_list) \\
+16 & 更新全局解析树：parser.update\_parsing\_tree(merged\_clusters) \\
+17 & 关闭进程池 pool \\
+18 & 返回：parser.log\_cluster\_list, parser.root\_node \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1004}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6111}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Algorithm:
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+快速hash合并
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 输入：log\_dict,seq,row\_id,config \\
+2 & 输出：new\_cluster（若已合并则返回 NULL） \\
+3 & 获取日志长度：seq\_len ← Length(seq) \\
+4 & 如果 seq\_len \textless{} config.depth（长度小于深度）： \\
+5 & 返回新聚类："LogCluster(log\_template ← seq, log\_IDL ← {[}row\_id{]}) \\
+6 & 初始化索引令牌列表：index\_tokens ← {[}String(seq\_len){]} \\
+7 & 遍历 i 从 1 到 Min(seq\_len, config.depth) \\
+8 & 获取令牌：token\_key ← HashCompoundTokens(seq{[}i{]}) \\
+9 & 如果 token\_key 包含数字： \\
+10 & 添加通配符："index\_tokens.Append(""\textless*\textgreater"")" \\
+11 & 否则： \\
+12 & 直接添加令牌：index\_tokens.Append(token\_key) \\
+13 & 生成索引键：index\_token ← Join(index\_tokens," ") \\
+14 & O(1) 查找候选聚类列表：cluster\_list ← log\_dict.get(index\_token,{[}{]}) \\
+15 & 尝试匹配：matched\_cluster ← FastMatch(cluster\_list, seq, config.st) \\
+16 & 如果找到匹配聚类（matched\_cluster ≠ NULL）： \\
+17 & 将当前行 ID 加入该聚类：matched\_cluster.log\_IDL.Append(row\_id) \\
+18 & 返回 NULL（表示已合并） \\
+19 & 否则（未匹配）： \\
+20 & 创建新聚类："new\_cluster ← LogCluster(log\_template ← seq, log\_IDL ← {[}row\_id{]}) \\
+21 & 将新聚类加入列表：cluster\_list.Append(new\_cluster) \\
+22 & 更新哈希表：log\_dict{[}index\_token{]} ← new\_cluster \\
+23 & 返回 new\_cluster \\
+\end{longtable}
+}
+
+\subsection{KeyLLM}\label{keyllm}
+
+在日志被结构化为模板后，如何从中自动识别异常语义是异常检测的关键环节。传统基于关键词列表或正则表达式的方法泛化能力弱，难以覆盖复杂日志模式。为此，我们引入 KeyLLM------一种基于大语言模型（LLM）的关键词提取方法，并针对日志分析场景进行定制化改造。
+
+KeyLLM 源自 KeyBERT 框架，支持``创建关键词''与``提取关键词''两种模式。我们明确采用后者，即要求 LLM 仅提取日志模板中实际出现的词汇，以确保结果的可追溯性与精确匹配能力。具体实现如下：
+
+专业化 Prompt 设计：我们为 LLM 定义了``日志分析专家''角色，并通过 Prompt 明确指令其执行两阶段任务：（1）判断日志模板是否属于异常；（2）若是异常，则按格式 {[}异常类型, 关键词1, 关键词2, \ldots{]} 返回结果，其中关键词数量不超过 4 个。同时，Prompt 中嵌入严格过滤规则：禁止输出 IP 地址、端口号、时间戳、具体数值、文件路径等无泛化价值的实体。
+
+LangChain 集成与鲁棒性保障：通过 LangChain 封装 OpenAI Chat 模型，构建 QA Chain 作为 KeyLLM 的底层 LLM。为提升生产稳定性，实现中引入了指数退避重试机制（基于 tenacity 库）和带随机抖动的调用延迟，有效规避 API 限流，保障批量任务的可靠执行。
+
+场景化关键词提取效果：该方案在实际日志模板上表现良好。例如，对模板 "Invoke ctlgo timeout"，KeyLLM 返回 {[}调用超时, ctlgo, timeout{]}；对 "ErrorCode: T3001, ErrorMessage: MatchFail"，返回 {[}组件异常, T3001, MatchFail{]}。输出结果既包含异常类型标签，也保留了原始日志中的关键语义词，可直接用于后续的异常分类、规则生成与根因关联。
+
+通过上述设计，KeyLLM 成功将非结构化日志模板转化为结构化、可操作的异常特征向量，显著提升了异常检测的语义理解能力与自动化水平。
+
+伪代码描述：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1095}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6133}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Algorithm:
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Keyllm关键词提取
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 输入：text,model,delay\_seconds,max\_retries \\
+2 & 输出：keywords \\
+3 & 初始化重试计数：retry\_count ← 0 \\
+4 & 重复执行： \\
+5 & 尝试： \\
+6 & 若 text 为空或 NULL：返回 {[}{]} \\
+7 & 计算带抖动的延迟："actual\_delay ← delay\_seconds + Random(0,0.5) \\
+8 & 休眠：Sleep(actual\_delay) \\
+9 & 调用模型提取：result ← model.extract\_keywords(text) \\
+10 & 清洗并格式化关键词：keywords ← CleanAndFormatKeywords(result) \\
+11 & 返回 keywords \\
+12 & 捕获异常 e： \\
+13 & 重试次数加一：retry\_count ← retry\_count + 1 \\
+14 & 如果 retry\_count \textless{} max\_retries： \\
+15 & 计算指数退避等待时间："wait\_time ← min(max(2\^{}retry\_count，2)，30) \\
+16 & 休眠：Sleep(wait\_time) \\
+17 & 否则（重试耗尽）：抛出异常 e \\
+18 & 直到 retry\_count ≥ max\_retries \\
+19 & 返回 {[}{]} \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1095}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6133}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Algorithm:
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+从原始数据中提取关键词
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 输入：df,text\_column,model,output\_file \\
+2 & 输出：df\_result \\
+3 & 为 DataFrame 添加新列：df{[}\textquotesingle extracted\_keywords\textquotesingle{]} ← NULL \\
+4 & 获取总行数：total\_rows ← Length(df) \\
+5 & 遍历每一行 idx 从 1 到 total\_rows： \\
+6 & 获取文本：text ← df{[}idx{]}{[}text\_column{]} \\
+7 & 尝试： \\
+8 & 调用核心提取函数："keywords ← DelayedExtractKeywords(text，model) \\
+9 & 将结果转为字符串并存入：df{[}idx{]}{[}\textquotesingle extracted\_keywords\textquotesingle{]} ← String(keywords) \\
+10 & 捕获异常 e： \\
+11 & 打印错误：Print("处理第", idx, "行出错:", e) \\
+12 & 填充空结果："df{[}idx{]}{[}\textquotesingle extracted\_keywords\textquotesingle{]} ← ""{[}{]}""" \\
+13 & 提取结果子集：df\_result ← df{[}{[}\textquotesingle extracted\_keywords\textquotesingle{]}{]} \\
+14 & 保存到文件：SaveToCSV(df\_result, output\_file) \\
+15 & 返回 df\_result \\
+\end{longtable}
+}
+
+\subsection{基于优化PDrain与关键词融合的日志异常检测实践}\label{ux57faux4e8eux4f18ux5316pdrainux4e0eux5173ux952eux8bcdux878dux5408ux7684ux65e5ux5fd7ux5f02ux5e38ux68c0ux6d4bux5b9eux8df5}
+
+2025年10月22日07:00左右，系统在无外部流量突增、服务整体QPS平稳的背景下，突发大规模性能异常：在30秒内集中产生685个 HTTP 504 Gateway Timeout 错误，P99响应延迟从常态的\textless300ms骤增至8.6秒，远超服务设定的8秒超时阈值。此类``静默型''性能退化事件具有极强的隐蔽性，传统基于错误码或阈值告警的手段难以在早期识别，人工排查则效率低下、成本高昂。针对这一挑战，我们首次在真实生产环境中完整应用了基于优化PDrain算法的日志异常检测框架，成功实现从超500万条原始日志中自动提取关键异常信号，并精准定位故障根源路径，显著缩短了MTTR（平均故障恢复时间），验证了该智能日志分析体系的工程落地价值。
+
+本次分析的核心技术依托于前期已基本成型的算法研究成果，重点包含三个关键环节：
+
+（1）采用优化版PDrain算法对日志进行高效并行解析；
+
+（2）在解析过程中融合两类语义关键词库以增强异常识别能力；
+
+（3）基于结构化日志模板，通过滑动窗口统计构建时序异常检测模型。
+
+我们聚焦于故障前后30分钟（06:45--07:15）内 Smart-Infer 与 Ctlgo-Center 两大核心服务的 INFO 级日志，共计处理日志记录超百万条。面对高并发场景下日志格式高度异构、异常信息稀疏分散的难题，标准日志模板提取方法往往难以兼顾效率与精度。为此，我们在 PDrain 原始算法基础上进行了工程优化，使其支持大规模日志的并行流式解析，同时保留了良好的模板泛化能力，避免因过度拆分导致模板爆炸。
+
+更重要的是，我们在模板聚类阶段创新性地引入了双关键词融合机制：
+
+\begin{itemize}
+\item
+  领域关键词库：从系统中高频使用的第三方组件（如HTTP客户端、MySQL、GFS等）中提取具有明确语义的关键词，用于识别与特定技术栈相关的异常上下文；
+\item
+  通用异常关键词库：基于行业经验构建，涵盖``timeout''、``fail''、``error''、``exhausted''、``block''等典型故障模式词汇，用于泛化捕捉潜在异常信号。
+\end{itemize}
+
+这一策略使得算法不仅能够高效生成结构化日志模板，还能在解析阶段即对包含异常语义的日志进行初步标记，大幅提升了后续异常检测的信噪比。例如，在 Smart-Infer 服务日志中，系统自动识别出模板306/307/311，其内容均包含 ``Invoke ctlgo timeout'' 字样，且在07:00:30达到峰值，与HTTP 504错误时间窗口高度一致。这些日志并非孤立出现，而是伴随大量正常推理日志（如模板302、291）同步爆发，清晰揭示了``正常请求与异常请求共存''的典型长尾阻塞现象。
+
+与此同时，对下游 Ctlgo-Center 服务的日志分析也提供了关键佐证。在06:46:30左右，其日志模板出现短时高峰，特别是模板6（响应构建日志）中明确记录了错误码 T3001 与错误信息 MatchFail。尽管该异常早于主故障窗口约15分钟，但其发生时间与后续 Smart-Infer 超时存在逻辑关联，为故障链推演提供了上游输入线索。
+
+通过时序统计分析，我们进一步确认：所有异常日志模板的出现均呈现瞬时爆发、快速回落的特征，而非持续性退化。这表明故障由特定条件触发，而非服务整体劣化。结合日志内容与时间对齐关系，我们推断：部分请求在 ``AI/SEG/TD Detection'' 阶段因特定输入特征触发了极端长尾行为（该结论后续通过指标验证），导致下游调用超时，并在短时间内引发大量504错误。
+
+该方法不仅成功支撑了本次事件的快速定位，也为构建自动化、智能化的SRE运维体系奠定了关键技术基础。后续我们将进一步优化关键词库的动态更新机制，并探索日志异常与业务语义的深度对齐，持续提升系统可观测性能力。
+
+\subsection{微服务系统故障根因推理方法论调研}\label{ux5faeux670dux52a1ux7cfbux7edfux6545ux969cux6839ux56e0ux63a8ux7406ux65b9ux6cd5ux8bbaux8c03ux7814}
+
+\textbf{5.1 问题定义}
+
+1.故障分类：
+
+\textbf{根据系统运行过程中采集到的多源监控数据}（如指标数据、日志、调用链等）\textbf{，自动识别当前系统所遭遇的故障类型}，例如 CPU 过载、内存泄漏、磁盘 I/O 阻塞、网络延迟、请求丢失或套接字错误等。该任务通常将每个时刻或时间窗口视为一个样本，通过学习不同故障类型在系统多维观测信号上的特征模式，实现对异常的类型判别，从而为后续的根因定位提供语义层面的故障类别信息。
+
+2.根因定位：
+
+\textbf{在检测到系统异常或确定故障类型之后，进一步识别导致该异常的具体根因组件或根因指标}，即找出最初触发异常传播的微服务实例或性能指标。该任务通常基于异常传播图、指标相关性分析、调用链依赖关系或时序模式，综合多源监控信号评估各组件与故障的因果关联强度，从而生成一个按可能性排序的候选根因列表。其目标是帮助运维人员快速、准确地锁定问题源头，降低系统停机时间与故障修复成本。
+
+\textbf{5.2 根因分析方法论调研}
+
+我们针对调研的19个算法，都附上了对应的分数。打分标准综合了算法与实际需求的适配程度，具体如下：
+
+1.算法是否开源，开源-1，不开源-0
+
+2.算法准确率，准确率较高-1，准确率较低-0
+
+3.算法输入和实际需求的适配程度（例如算法输入的数据类型是单模态或多模态，以及是否需要系统调用图或领域知识），适配-1，不适配-0
+
+4.算法根因定位结果和实际需求的适配程度（例如算法是否能识别实际需要识别的故障类型及根因层级），适配-1，不适配-0
+
+5.算法运行速度，较快-1，较慢-0
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0594}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1042}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0873}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1009}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1978}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2753}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0543}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{大分类}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{细分}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{算法}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{根因定位层级}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{优点}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{缺点}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{打分}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{9}{=}{Metrics} & 直接关联分析 & Fchain & 云系统组件指标级（虚拟机 / 物理节点） & 1.通过在线学习模型区分正常负载波动与异常变化点，\textbf{支持未知异常诊断} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{仅基于 Xen 虚拟化平台实现}，未适配 KVM、VMware 等其他主流虚拟化技术\\
+2.\textbf{针对传统分布式云系统设计}，未专门优化微服务、容器等新型架构场景\\
+3.异常传播分析\textbf{依赖 NTP 时钟同步}，广域网环境下微小时间偏差可能影响定位\\
+4.无开源代码\strut
+\end{minipage} & 3 \\
+& 基于拓扑图 & MicroRCA & 微服务指标级、容器/主机指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{构建 ``服务 - 主机'' 归因图}，覆盖服务调用传播与同主机服务资源竞争，定位更立体\\
+2. \textbf{鲁棒性强}，通过资源利用率与服务异常的相关性分析，减少非计算密集型服务的漏检、误检\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{边缘服务适配弱}，对请求量少的边缘服务，因异常特征不明显，诊断精度略低于核心服务\\
+2.\textbf{对异常检测阈值敏感}，阈值过宽易引入误报，过窄易漏检低烈度异常\strut
+\end{minipage} & 4 \\
+& \multirow{5}{=}{基于因果图} & RCD & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.在仅 500 个异常样本下仍能达到 高Top-5 Recall\\
+2.采用分层局部学习，显著\textbf{降低因果图构建时间}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{需要同时提供正常和异常状态下的时间序列数据}\\
+2.\textbf{数据长度需人工划定}，两段数据的起止时间依赖经验超参，在不同故障类型下缺乏自适应机制\\
+3.当多个服务在相近时间各自发生独立故障，F-NODE 会与所有干预变量相连，RCD 只能给出一个混合列表，\textbf{无法区分同时故障}\strut
+\end{minipage} & 5 \\
+& & CauseInfer & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.无需修改或插桩应用源代码，\textbf{部署简单}\\
+2.构建服务级 + 指标级两层因果图，\textbf{支持细粒度诊断}\\
+3.使用滑动窗口 + CUSUM \textbf{实现在线异常检测}，适应性强\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{训练数据需求大}，构建因果图需至少 200 个样本点，初期冷启动问题明显\\
+2.\textbf{依赖 TCP 协议}，服务依赖发现方法仅适用于 TCP 协议，局限性较大\\
+3.无开源代码\strut
+\end{minipage} & 3 \\
+& & MicroDiag & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{无需历史故障数据}，不依赖标注历史，适合快速变化的微服务环境\\
+2.结合结构因果模型（SCM）与 Granger 因果检验，能\textbf{识别同时性与滞后性因果}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.监控粒度敏感。\textbf{监控间隔过长可能捕捉不到快速变化的异常}，影响因果推断\\
+2.\textbf{仅评估两类故障。}当前仅注入 CPU hog 和 memory leak，尚未验证其在网络延迟、磁盘 I/O 等故障上的泛化能力\\
+3.无开源代码\strut
+\end{minipage} & 2 \\
+& & MicroCause & 微服务指标级 & 1.提出 PCTS 算法，能\textbf{捕捉指标间的``滞后性''因果} 2.TCORW 随机游走\textbf{融合因果性、异常时间、异常程度和指标优先级} & \begin{minipage}[t]{\linewidth}\raggedright
+1.仅支持单微服务内部，\textbf{无法跨服务定位} 2.当前采用线性因果模型，可能\textbf{无法捕捉复杂非线性因果关系}\\
+3.无开源代码\strut
+\end{minipage} & 3 \\
+& & CIRCA & 微服务指标级 & 1.将 RCA 形式化为``干预识别''任务，理论严谨，\textbf{解释性强} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{需要系统调用图和领域知识}，可能不适用于架构不清晰系统\\
+2.需要人工构建指标-元指标映射，\textbf{初始配置成本较高}\\
+3.使用 SVR 回归建模条件分布，可能\textbf{无法捕捉复杂非线性关系}\strut
+\end{minipage} & 3 \\
+& 有监督方法 & AirAlert & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.利用贝叶斯网络建模信号与异常的因果关系，\textbf{可解释性强}\\
+2.使用 XGBoost，结合采样技术（SMOTE）处理类别不平衡，\textbf{预测精度高}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{需要大量标注的异常数据}，稀有故障难以建模\\
+2.高维信号下，贝叶斯网络结构和 XGBoost 训练成本较高\\
+3.若某些\textbf{关键信号缺失或噪声大}，可能\textbf{影响预测与诊断效果}\\
+3.无开源代码\strut
+\end{minipage} & 3 \\
+& 统计分析方法 & BARO & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{无监督学习}，无需标注数据\\
+2. \textbf{不依赖运维知识或因果图}，适合大规模演进式系统 3. 算法\textbf{运行速度快}，可快速进行根因定位\strut
+\end{minipage} & \textbf{与轻量级异常检测方法}（如NSigma）\textbf{相比，运行时间稍长} & 5 \\
+\multirow{2}{=}{Log} & 基于图分析 & HGMwL & 微服务 - 控制流 - 日志模板级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{混合模型全面}，``服务拓扑图 + 时间加权控制流图（TCFG）''，既覆盖跨服务调用传播，也包含服务内执行路径\\
+2. \textbf{多异常类型识别}，可检测序列异常（缺失预期日志）、冗余异常（非预期日志）、延迟异常（超预期执行时间）\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{服务拓扑精度待提升}，对多服务交互场景，因服务日志频率相似，易生成双向误判边\\
+2. \textbf{低频流召回不足}，服务内低频执行的控制流（如初始化、安全校验）易被误判为噪声\\
+3. \textbf{依赖日志模板质量}，日志模板提取不准确会导致 TCFG 边构建错误，影响定位\\
+4. 无开源代码\strut
+\end{minipage} & 3 \\
+& 其他方法 & MHIR & 服务角色 -- 物理位置级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.通过挖掘历史问题库，自动生成 ``动作 + 目标 + 位置'' 的愈合方案，\textbf{减少人工决策\\
+}2.通过概念分析（FCA）分组高相关日志事件、对比分析过滤弱区分事件，\textbf{提升日志特征质量}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{依赖历史数据}，无历史记录的 ``首次出现问题''无法处理，需人工介入\\
+2. \textbf{日志依赖性强}，无日志、日志丢失或拓扑变更导致日志不可追溯的问题无法诊断\\
+3. \textbf{长延迟问题适配差}，对仅影响响应延迟但不触发 HTTP 错误的问题，因日志特征不显著，定位易失效\\
+4. 历史问题库需人工标注愈合方案，\textbf{初期构建成本较高\\
+}5. 无开源代码\strut
+\end{minipage} & 2 \\
+\multirow{2}{=}{Trace} & Trace级别 & TraceRCA & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{无需标注训练数据}，通过调用链异常推断与可疑集挖掘，适配无历史故障的新系统\\
+2.\textbf{不假设固定异常传播方向}（如仅下游影响上游），通过入 / 出异常调用数动态推断传播模式\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1.\textbf{无分布式调用链}（如未部署 Jaeger、Zipkin）\textbf{的系统无法使用}\\
+2..\textbf{定位效果依赖前期 trace 异常检测}，若异常检测噪声率超 8\%，定位精度会显著下降\strut
+\end{minipage} & 4 \\
+& 调用图级别 & MicroHECL & 微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{定制化异常检测}，针对性能、可靠性、流量设计不同模型\\
+2. \textbf{业务指标关联}，结合业务指标与服务指标的皮尔逊相关系数，提升根因排序合理性\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{业务指标依赖}，无明确业务指标的问题，因缺乏关联基准，根因排序易偏差\\
+2. \textbf{模型训练成本高}，异常检测模型需 1000 + 标注案例训练\\
+3. 中间件覆盖不足：未将数据库、消息队列等中间件纳入服务调用图，\textbf{中间件故障导致的服务异常易误判\\
+}4. 无开源代码\strut
+\end{minipage} & 3 \\
+\multirow{6}{=}{多模态} & 基于知识图 & Groot & 事件级 & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{以事件为节点}，比服务/主机节点更精准\\
+2. \textbf{支持自定义事件与规则}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{关键事件缺失易误判}\\
+2. \textbf{需处理规则冲突并测试}\\
+3. 无开源代码\strut
+\end{minipage} & 3 \\
+& 基于可观察数据转换 & PerfSig & 函数 + 异常模式级（指标波动 / 日志缺失） & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{多模态分析全面}，整合系统指标（CPU / 内存）、系统日志、函数调用链，覆盖 ``症状 - 根因'' 全链路\\
+2. \textbf{细粒度异常识别}，可检测指标的波动模式变化、日志的缺失 / 超长耗时序列，特征更精准\\
+3.生成的 ``异常模式 + 根因函数'' 签名可用于\textbf{快速匹配复发 bug}，避免重复诊断。\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{短日志分类差}，对日志条目短（\textless10 个字符）的场景，词嵌入特征不足，日志聚类准确率低，导致序列提取失败\\
+4. \textbf{需部署函数追踪工具}，无追踪能力的系统无法定位根因函数，仅能识别异常模式。\\
+3. 无开源代码\strut
+\end{minipage} & 2 \\
+& 异常队列+投票机制 & PDiagnose & 微服务级、可疑微服务指标级 & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{融合多模态数据}，能从多维度捕捉异常\\
+2. \textbf{无需构建复杂依赖图}，核心模块为多项式复杂度\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{关键参数}（如滑动窗口大小 T、异常分数权重 w₁/w₂/w₃、投票参数 α 等）\textbf{需人工优化或通过机器学习方法学习历史数据}，影响根因定位的速度，且不同系统的最优参数存在差异\\
+2. 无开源代码\strut
+\end{minipage} & 4 \\
+& \multirow{2}{=}{基于因果图} & TrinityRCL & 服务 / 主机 / 指标 / 代码级 & 1. 支持 ``服务→主机→指标→代码'' \textbf{细粒度定位}，含代码级 2. 捕捉非确定性异常传播 & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{参数}（时间窗口、权重等）\textbf{需人工配置}，无动态调优\\
+2. \textbf{AC@1 相对较低}\\
+3. \textbf{依赖日志质量}，格式不规范则代码级定位失效\\
+4. \textbf{无法定位外部服务}（如数据库）\textbf{根因}\\
+5. 无开源代码\strut
+\end{minipage} & 4 \\
+& & MULAN & 系统中可监控、可定位的 ``最小管理 / 监控单元'' & \begin{minipage}[t]{\linewidth}\raggedright
+1. 提出日志定制语言模型，\textbf{将非结构化日志转化为时序数据，保留日志语义与频率信息}\\
+2. 通过对比学习提取模态不变与模态特定表示，兼\textbf{顾跨模态共性与单模态特性}\\
+3. 引入 KPI 感知注意力机制，动态评估模态可靠性，\textbf{降低低质量模态对结果的负面影响}\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. \textbf{依赖日志解析工具}，解析工具的准确性可能影响后续日志表示学习效果\\
+2. 模型包含多个组件，\textbf{训练与部署成本高} 3. 无开源代码\strut
+\end{minipage} & 3 \\
+& 基于事件图 & Nezha & 微服务级、服务内部级（代码区域、资源类型） & \begin{minipage}[t]{\linewidth}\raggedright
+1. 根因定位到代码区域 / 资源类型，\textbf{粒度细}\\
+2. 对比预期与实际模式，\textbf{可解释性强}\\
+3. \textbf{无监督学习}，无需标注数据，落地成本低\strut
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+1. 依赖异常检测触发，\textbf{无指标异常的故障会漏检}\\
+2. \textbf{需日志 / 调用链埋点}，老旧系统适配成本高\\
+3. \textbf{冗余模式过滤环节}依赖人工阈值，\textbf{自动化不足}\strut
+\end{minipage} & 4 \\
+\end{longtable}
+}
+
+我们目前从5分算法中选择RCD算法利用中恒真实数据集来进行实验。
+
+\textbf{5.3 RCD算法原理}
+
+\textbf{1.核心思想：故障即干预}
+
+RCD算法的范式转换在于，它不再将故障视为简单的``数据漂移''，而是将其在因果图的框架下建模为一次对系统的\textbf{``软干预''}。
+
+·\textbf{软干预理论基础}：在系统正常运行时，每个指标X都遵循其正常的条件概率分布P(X\textbar Pa\_X)（Pa\_X为其父节点）。当一个故障发生时，它只会直接改变\textbf{根本原因节点R}的生成机制，使其分布变为P\textquotesingle{} ≠P，但节点与父节点的连接未断裂。而其他下游``症状''指标的分布变化，仅仅是R变化后传导的结果。
+
+·\textbf{F-NODE 构造}：为在数据中表示这次``干预''事件，RCD 引入了一个虚拟的二元变量------\textbf{``故障节点'' (F-NODE)}。在故障发生前的``正常数据集''\,`normal.csv`中，F-NODE 赋值为 0；在故障发生后的``异常数据集''\,`anomalous.csv` 中，F-NODE 赋值为 1。
+
+·\textbf{问题转化}：通过引入 F-NODE，复杂的``根因定位''问题被转化为一个统计学问题：\textbf{``寻找并验证 F-NODE 的直接邻居''}。
+
+\textbf{2.关键机制：基于条件独立性测试区分根因与症状}
+
+为什么是F-NODE的直接邻居？我们可以对所有涉及的指标分成两类：
+
+\textbf{·根因}：指标R若为根因，其异常\textbf{仅由 F-NODE（故障事件）直接导致}。在统计学上，这意味着R与 F-NODE \textbf{直接相关}。因此，即使在给定任何其他变量Z的情况下，R与 F-NODE 依然保持统计相关性。
+
+·症状：指标S若为症状，其异常是由根因R传导而来。因此，S与 F-NODE 的关联是间接的。一旦我们在测试中``控制''了真正的根因R，S的异常就得到了``解释''，它将变回与 F-NODE \textbf{条件独立}。
+
+算法通过执行``条件独立性测试''（CI Test）（卡方检验）来验证这一点。 `p-value`（P值）就是测试结果：
+
+`F-node dep ...` (p-value ≤ alpha)：表示\textbf{依赖}（相关），是候选根因。
+
+`F-node ind ...` (p-value \textgreater{} alpha)：表示\textbf{独立}（不相关），被排除。
+
+\textbf{3.优化策略 1 ：局部学习}
+
+RCD放弃了构建完整因果图。算法只专注于学习 F-NODE 的邻域。这意味着 RCD \textbf{仅执行}形如 `X ⫫ F \textbar{} Z` 的 CI 测试，而完全跳过了所有形如 `X ⫫ Y \textbar{} Z`（不含 F-NODE）的测试。这将 CI 测试的\textbf{复杂度从关于节点总数的指数级（如标准 PC 算法）降低到多项式级}，使其在海量指标下变得可行。
+
+\textbf{4.优化策略 2：分层学习}
+
+\includegraphics[width=2.1875in,height=2.18472in]{media/image1.png}
+
+为进一步扩展到数千节点，RCD 采用了``分而治之''的策略。
+
+\textbf{·划分}：首先将所有N个指标随机划分为M个子集，每个子集的大小由参数γ控制。
+
+\textbf{·处理}：算法在每个子集内部独立、并行地运行``局部学习''，以筛选出该子集内的``候选根因''。
+
+\textbf{·Alpha 迭代策略}：这是一个关键的实现细节。为防止因α阈值（统计显著性水平）设置过于严格而漏掉真正的根因，RCD设置了 `min\_nodes=1`。如果一个子集在初始的 `LOCAL\_ALPHA` (0.01) 下未找到任何候选，算法会\textbf{自动放宽α阈值}（如 0.11, 0.21...），重新测试，直到 p-value 最低的节点被识别为``依赖''(dependent)，确保每个子集至少贡献一个候选者。
+
+\textbf{·合并与迭代}：RCD合并所有子集的候选者。如果合并后的候选集大小（`len\_child`）仍然大于γ，算法将\textbf{仅针对这个更小的候选集}重复上述``划分-处理-合并''流程（即 Level-1, Level-2...）。
+
+\textbf{·终局}：当候选集大小≤γ时，分层循环终止。RCD进入最终阶段，对这个最终的小型候选集执行一次最全面、最深入的 CI 测试（包括所有节点间的条件检验），以移除最后的假阳性，并根据 p-value 输出最终的根因排序列表。
+
+\textbf{5.4 故障案例描述}
+
+为验证 RCD 算法在中恒系统中的有效性，我们选取了9.22系统故障事件进行实验。
+
+\textbf{1.故障背景}
+
+·故障报告：《系统性能异常检测分析报告\_20251020.docx》。
+
+·分析时间：2025年9月22日00:00 - 18:00。
+
+·故障定性：一次由底层I/O瓶颈、GlusterFS 存储访问失败和 IPVS 负载均衡器错误共同构成的\textbf{多层级联故障}。
+
+\textbf{2.Node 200 故障详情}
+
+·故障节点：`Node 10.104.128.200` (Node 200)。
+
+·专家定性：该节点被确认为``\textbf{GlusterFS 错误的主要物理载体}'' 和``\textbf{GlusterFS 存储层的缺陷（一级诱因）}'' 。
+
+·关键现象：报告中的``5.1 节点级画像：10.104.128.200'' 指出，该节点 I/O 利用率持续高位。最关键的事件发生在 \textbf{03:00 左右}，此时 \textbf{``I/O 阻塞进程''}指标（即 `IO\_block`）``\textbf{出现一次进程阻塞尖峰，达到 30 个}''。此尖峰与 GlusterFS 错误和 IPVS 错误爆发的时间点一致，是本次级联故障的核心触发点之一。
+
+\includegraphics[width=3.19306in,height=1.90347in]{media/image2.png}
+
+\textbf{3.RCD 实验设定}
+
+·分析目标：使用 RCD 算法，在无先验知识的前提下，分析 Node 200在 02:00 - 04:00 时刻的指标数据，\textbf{能成功定位到``I/O 阻塞''指标为根因}。
+
+·数据源：
+
+正常数据 (normal.csv)：Node 200 在 02:00 - 02:59（尖峰前一小时）的指标数据的差分。
+
+异常数据 (anomalous.csv)：Node 200 在 03:00 - 03:59（尖峰发生时）的指标数据的差分。
+
+指标选取：用Prometheus中的推理监控（业务）看板中的核心指标进行实验。
+
+其中，我们对指标数据都进行了差分，目的是为了消除某些近似线性增长的指标对计算条件概率的影响。以磁盘利用率为例，我们可以从200节点的磁盘利用率指标的核密度估计图（观测条件概率分布）看出，故障前后的图形状相似，但值不相同，所以我们需要对指标数据进行差分处理，消除这一影响。
+
+\includegraphics[width=3.77847in,height=1.45in]{media/image3.png}
+
+\includegraphics[width=3.80694in,height=1.87153in]{media/image4.png}
+
+\textbf{5.5 RCD详细实验过程}
+
+\textbf{1.阶段 0：分层学习 (Level-0) - 从 23 指标到 7 候选}
+
+\textbf{·划分}
+
+RCD算法启动，将23个指标（前4组5个，最后1组3个）随机划分为 5 个子集，每个子集最多5个指标（γ=5）。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Created 5 subsets
+
+Subsets: {[}array({[}\textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_GPU\_memory\_allocation-fe07bd15\textquotesingle,
+
+\textquotesingle200\_gluster\_brick\textquotesingle, \textquotesingle200\_IO\_usage\_write\textquotesingle, \textquotesingle200\_host\_CPU\textquotesingle{]},
+
+dtype=object), array({[}\textquotesingle200\_GPU\_Utilization-0dcb55a6\textquotesingle, \textquotesingle200\_GPU\_Utilization-b5fb1fce\textquotesingle,
+
+\textquotesingle200\_disk\_usage\textquotesingle, \textquotesingle200\_GPU\_Utilization-e4bee3da\textquotesingle,
+
+\textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle{]}, dtype=object), array({[}\textquotesingle200\_GPU\_memory\_allocation-e4bee3da\textquotesingle, \textquotesingle200\_disk\_inode\_usage\textquotesingle,
+
+\textquotesingle200\_GPU\_memory\_allocation-0dcb55a6\textquotesingle, \textquotesingle200\_Network\_Traffic\_in\textquotesingle,
+
+\textquotesingle200\_Disk\_Average\_Queue\_Size\textquotesingle{]}, dtype=object), array({[}\textquotesingle200\_GPU\_memory\_allocation-b5fb1fce\textquotesingle,
+
+\textquotesingle200\_GPU\_Utilization-fe07bd15\textquotesingle, \textquotesingle200\_system\_5min\_load\textquotesingle,
+
+\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}, dtype=object), array({[}\textquotesingle200\_mem\_usage\textquotesingle, \textquotesingle200\_IO\_Utilization\textquotesingle, \textquotesingle200\_IO\_usage\_read\textquotesingle{]},
+
+dtype=object){]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+\textbf{·处理 - Level-0 子集内筛选与 Alpha 迭代}
+
+算法在5个子集上并行执行``局部学习''，并通过 Alpha 迭代策略确保每个子集至少输出一个候选（min\_nodes=1）。
+
+·运行内容 (子集 1)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_IO\_usage\_write \textbar{} {[}{]} with p-value 0.5090588586457105, alpha = 0.01
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.01
+
+F-node ind 200\_host\_CPU \textbar{} {[}{]} with p-value 0.4910760923853139, alpha = 0.01
+
+F-node ind 200\_GPU\_memory\_allocation-fe07bd15 \textbar{} {[}{]} with p-value 1, alpha = 0.01
+
+F-node ind 200\_gluster\_brick \textbar{} {[}{]} with p-value 1, alpha = 0.01
+
+F-node ind 200\_host\_CPU \textbar{} {[}{]} with p-value 0.4910760923853139, alpha = 0.11
+
+F-node ind 200\_IO\_usage\_write \textbar{} {[}{]} with p-value 0.5090588586457105, alpha = 0.11
+
+F-node ind 200\_GPU\_memory\_allocation-fe07bd15 \textbar{} {[}{]} with p-value 1, alpha = 0.11
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.11
+
+F-node ind 200\_gluster\_brick \textbar{} {[}{]} with p-value 1, alpha = 0.11
+
+F-node ind 200\_host\_CPU \textbar{} {[}{]} with p-value 0.4910760923853139, alpha = 0.21000000000000002
+
+F-node ind 200\_gluster\_brick \textbar{} {[}{]} with p-value 1, alpha = 0.21000000000000002
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.21000000000000002
+
+F-node ind 200\_GPU\_memory\_allocation-fe07bd15 \textbar{} {[}{]} with p-value 1, alpha = 0.21000000000000002
+
+F-node ind 200\_IO\_usage\_write \textbar{} {[}{]} with p-value 0.5090588586457105, alpha = 0.21000000000000002
+
+F-node ind 200\_IO\_usage\_write \textbar{} {[}{]} with p-value 0.5090588586457105, alpha = 0.31000000000000005
+
+F-node ind 200\_host\_CPU \textbar{} {[}{]} with p-value 0.4910760923853139, alpha = 0.31000000000000005
+
+F-node ind 200\_GPU\_memory\_allocation-fe07bd15 \textbar{} {[}{]} with p-value 1, alpha = 0.31000000000000005
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.31000000000000005
+
+F-node ind 200\_gluster\_brick \textbar{} {[}{]} with p-value 1, alpha = 0.31000000000000005
+
+rc: {[}\textquotesingle200\_IO\_block\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+·运行内容 (子集 2)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_GPU\_Utilization-e4bee3da \textbar{} {[}{]} with p-value 0.8971638182797703, alpha = 0.01
+
+F-node ind 200\_GPU\_Utilization-b5fb1fce \textbar{} {[}{]} with p-value 0.9999453637912965, alpha = 0.01
+
+F-node ind 200\_GPU\_Utilization-0dcb55a6 \textbar{} {[}{]} with p-value 0.7771574716959098, alpha = 0.01
+
+F-node ind 200\_disk\_Iops\_IO\_read \textbar{} {[}{]} with p-value 0.4726100084996509, alpha = 0.01
+
+F-node ind 200\_disk\_usage \textbar{} {[}{]} with p-value 0.851158983531944, alpha = 0.01
+
+... (alpha = 0.11 ... 0.41... 仍为 ind) ...
+
+F-node dep 200\_disk\_Iops\_IO\_read \textbar{} {[}{]} with p-value 0.4726100084996509, alpha = 0.51
+
+F-node ind 200\_GPU\_Utilization-0dcb55a6 \textbar{} {[}{]} with p-value 0.7771574716959098, alpha = 0.51
+
+F-node ind 200\_GPU\_Utilization-b5fb1fce \textbar{} {[}{]} with p-value 0.9999453637912965, alpha = 0.51
+
+F-node ind 200\_disk\_usage \textbar{} {[}{]} with p-value 0.851158983531944, alpha = 0.51
+
+F-node ind 200\_GPU\_Utilization-e4bee3da \textbar{} {[}{]} with p-value 0.8971638182797703, alpha = 0.51
+
+rc: {[}\textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+·运行内容 (子集 3)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_GPU\_memory\_allocation-e4bee3da \textbar{} {[}{]} with p-value 1, alpha = 0.01
+
+F-node ind 200\_Network\_Traffic\_in \textbar{} {[}{]} with p-value 0.37161673125642786, alpha = 0.01
+
+F-node ind 200\_GPU\_memory\_allocation-0dcb55a6 \textbar{} {[}{]} with p-value 1, alpha = 0.01
+
+F-node ind 200\_Disk\_Average\_Queue\_Size \textbar{} {[}{]} with p-value 0.4901958417315685, alpha = 0.01
+
+F-node ind 200\_disk\_inode\_usage \textbar{} {[}{]} with p-value 0.7682712731625319, alpha = 0.01
+
+... (alpha = 0.11 ... 0.31... 仍为 ind) ...
+
+F-node dep 200\_Network\_Traffic\_in \textbar{} {[}{]} with p-value 0.37161673125642786, alpha = 0.41000000000000003
+
+F-node ind 200\_disk\_inode\_usage \textbar{} {[}{]} with p-value 0.7682712731625319, alpha = 0.410...
+
+F-node ind 200\_Disk\_Average\_Queue\_Size \textbar{} {[}{]} with p-value 0.4901958417315685, alpha = 0.410...
+
+rc: {[}\textquotesingle200\_Network\_Traffic\_in\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+·运行内容 (子集 4 - 包含剪枝)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_GPU\_memory\_allocation-b5fb1fce \textbar{} {[}{]} with p-value 1, alpha = 0.01
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.01
+
+F-node ind 200\_GPU\_Utilization-fe07bd15 \textbar{} {[}{]} with p-value 0.8956343592135501, alpha = 0.01
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.01
+
+F-node ind 200\_system\_5min\_load \textbar{} {[}{]} with p-value 0.5187407306274313, alpha = 0.01
+
+... (alpha = 0.11 ... 0.51 仍为 ind) ...
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.6100000000000001
+
+F-node dep 200\_system\_5min\_load \textbar{} {[}{]} with p-value 0.5187407306274313, alpha = 0.6100000000000001
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.6100000000000001
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}\textquotesingle200\_system\_5min\_load\textquotesingle{]} with p-value 0.05772232586124546, alpha = 0.61...
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle{]} with p-value 0.03263141630126643, alpha = 0.61...
+
+F-node dep 200\_system\_5min\_load \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle{]} with p-value 0.03263141630126643, alpha = 0.61...
+
+F-node dep 200\_system\_5min\_load \textbar{} {[}\textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.017972807573410812, alpha = 0.61...
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}\textquotesingle200\_system\_5min\_load\textquotesingle{]} with p-value 0.047043806181602, alpha = 0.61...
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}\textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.017972807573410812, alpha = 0.61...
+
+F-node ind 200\_system\_5min\_load \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 1, alpha = 0.61...
+
+rc: {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}
+
+... (后续 alpha 迭代省略) ...
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+·运行内容 (子集 5)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_IO\_Utilization \textbar{} {[}{]} with p-value 0.4827480613411248, alpha = 0.01
+
+F-node ind 200\_IO\_usage\_read \textbar{} {[}{]} with p-value 0.37226549446358487, alpha = 0.01
+
+F-node ind 200\_mem\_usage \textbar{} {[}{]} with p-value 0.529071730618989, alpha = 0.01
+
+... (alpha = 0.11 ... 0.31... 仍为 ind) ...
+
+F-node ind 200\_IO\_Utilization \textbar{} {[}{]} with p-value 0.4827480613411248, alpha = 0.410...
+
+F-node dep 200\_IO\_usage\_read \textbar{} {[}{]} with p-value 0.37226549446358487, alpha = 0.41000000000000003
+
+F-node ind 200\_mem\_usage \textbar{} {[}{]} with p-value 0.529071730618989, alpha = 0.410...
+
+rc: {[}\textquotesingle200\_IO\_usage\_read\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+算法并行处理5个子集，通过动态迭代 alpha 阈值，确保每个子集至少输出一个候选节点。具体过程如下：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1092}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1373}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1166}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2197}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1409}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{子集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{p-value (固定)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Alpha 迭代}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{筛选过程与剪枝分析 (CI Test)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{本轮输出 (rc)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1} & 200\_IO\_block: \textbf{0.210...} & 0.01 → \textbf{0.31...} & alpha 迭代至 0.31... 。p-value (0.210)≤\textbackslash le≤0.31，200\_IO\_block 由 ind 转为 dep。 & {[}\textquotesingle200\_IO\_block\textquotesingle{]} \\
+\textbf{2} & ...IO\_read: \textbf{0.472...} & 0.01 → \textbf{0.51} & alpha 迭代至 0.51。p-value (0.472)≤\textbackslash le≤0.51，...IO\_read 由 ind 转为 dep。 & {[}\textquotesingle...IO\_read\textquotesingle{]} \\
+\textbf{3} & ...Net\_In: \textbf{0.371...} & 0.01 → \textbf{0.41...} & alpha 迭代至 0.41... 。p-value (0.371)≤\textbackslash le≤0.41，...Net\_In 由 ind 转为 dep。 & {[}\textquotesingle...Net\_In\textquotesingle{]} \\
+\textbf{4} & \begin{minipage}[t]{\linewidth}\raggedright
+...Net\_Out: 0.511\\
+...5min\_load: 0.518\\
+...IO\_write: 0.531\strut
+\end{minipage} & 0.01 → \textbf{0.61...} & \begin{minipage}[t]{\linewidth}\raggedright
+alpha 迭代至 0.61...，此时 3 个节点均转为 dep。\\
+算法触发条件检验 ：\\
+• \textbf{F-node ind ...5min\_load \textbar{} {[}\textquotesingle...Net\_Out\textquotesingle, \textquotesingle...IO\_write\textquotesingle{]} (p=1)}\\
+\textbf{剪枝}：...5min\_load 的异常被 Net\_Out 和 IO\_write \textbf{完全解释} (p=1.0)，被识别为下游症状，rc 列表最终不包含它。\strut
+\end{minipage} & {[}\textquotesingle...Net\_Out\textquotesingle, \textquotesingle...IO\_write\textquotesingle{]} \\
+\textbf{5} & ...IO\_usage\_read: \textbf{0.372...} & 0.01 → \textbf{0.41...} & alpha 迭代至 0.41... 。p-value (0.372)≤\textbackslash le≤0.41，...IO\_usage\_read 由 ind 转为 dep。 & {[}\textquotesingle...IO\_usage\_read\textquotesingle{]} \\
+\end{longtable}
+}
+
+\textbf{·合并 - 运行内容 (Level-0 总结)：}
+
+筛选成果：`Total nodes in mi =\textgreater{} 16`。在 0.19 秒内，算法从 23 个总指标中成功消除了 16 个被识别为``独立''（与 F-NODE 无关）的指标。
+
+晋级候选：`Candidates for next level` 确认，Level-0 输出了 7 个候选节点进入下一阶段。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Output of individual chunk {[}{[}\textquotesingle200\_IO\_block\textquotesingle{]}, {[}\textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle{]}, {[}\textquotesingle200\_Network\_Traffic\_in\textquotesingle{]}, {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle, \textquotesingle200\_system\_5min\_load\textquotesingle{]}, {[}\textquotesingle200\_IO\_usage\_read\textquotesingle{]}{]}
+
+Total nodes in mi =\textgreater{} 16 \textbar{} {[}\textquotesingle200\_IO\_usage\_write\textquotesingle, \textquotesingle200\_host\_CPU\textquotesingle, \textquotesingle200\_GPU\_memory\_allocation-fe07bd15\textquotesingle, \textquotesingle200\_gluster\_brick\textquotesingle, \textquotesingle200\_GPU\_Utilization-0dcb55a6\textquotesingle, \textquotesingle200\_GPU\_Utilization-b5fb1fce\textquotesingle, \textquotesingle200\_disk\_usage\textquotesingle, \textquotesingle200\_GPU\_Utilization-e4bee3da\textquotesingle, \textquotesingle200\_GPU\_memory\_allocation-e4bee3da\textquotesingle, \textquotesingle200\_GPU\_memory\_allocation-0dcb55a6\textquotesingle, \textquotesingle200\_disk\_inode\_usage\textquotesingle, \textquotesingle200\_Disk\_Average\_Queue\_Size\textquotesingle, \textquotesingle200\_GPU\_memory\_allocation-b5fb1fce\textquotesingle, \textquotesingle200\_IO\_Utilization\textquotesingle, \textquotesingle200\_mem\_usage\textquotesingle{]}
+
+Candidates for next level: {[}\textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle, \textquotesingle200\_Network\_Traffic\_in\textquotesingle, \textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle, \textquotesingle200\_system\_5min\_load\textquotesingle, \textquotesingle200\_IO\_usage\_read\textquotesingle{]}
+
+Level-0: variables 7 \textbar{} time 0.19007658958435059
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+子集 4`...5min\_load` \textbf{被剪枝}，但 `Output of individual chunk` 和 `Candidates for next level` \textbf{仍然包含了它}。
+
+这是 RCD \textbf{分层过滤}的有意设计：在子集 4 内部，`...5min\_load` 看起来像一个症状（p-value=1.0）。但这个判断\textbf{仅基于} `...Net\_Out` 和 `...IO\_write` 两个指标。RCD认为，本地剪枝可能不准确。也许 `...5min\_load` 的真正父节点在其他子集（例如子集 1 的 `200\_IO\_block`）。因此，算法在非最终轮都会采用``宽容''策略，将所有可能的候选（即所有无条件依赖者）都晋级到下一Level。
+
+实际上可以理解为，非最终轮时，只有指标与F-NODE的无条件检验会做为候选根因的考量。条件检验是在同时有多个指标与F-NODE无条件 相关的情况下就会被触发，但只会在最终轮发挥作用。
+
+\textbf{2.阶段 1：分层学习 (Level-0) - 从 7 候选到 3 候选}
+
+\textbf{·划分}
+
+算法检查发现，Level-0 的输出 (7) 仍然大于 γ (5)。因此，循环继续，启动 Level-1。7 个候选节点被分为 2 个新子集。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Created 2 subsets
+
+Subsets: {[}array({[}\textquotesingle200\_Network\_Traffic\_in\textquotesingle, \textquotesingle200\_system\_5min\_load\textquotesingle,
+
+\textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle, \textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_IO\_usage\_read\textquotesingle{]},
+
+dtype=object), array({[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}, dtype=object){]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+\textbf{·处理 (Level-1 筛选)：}
+
+·运行内容 (子集 1)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_disk\_Iops\_IO\_read \textbar{} {[}{]} with p-value 0.4726100084996509, alpha = 0.01
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.01
+
+F-node ind 200\_Network\_Traffic\_in \textbar{} {[}{]} with p-value 0.37161673125642786, alpha = 0.01
+
+F-node ind 200\_system\_5min\_load \textbar{} {[}{]} with p-value 0.5187407306274313, alpha = 0.01
+
+F-node ind 200\_IO\_usage\_read \textbar{} {[}{]} with p-value 0.37226549446358487, alpha = 0.01
+
+... (alpha = 0.11, 0.21... 仍为 ind) ...
+
+F-node ind 200\_Network\_Traffic\_in \textbar{} {[}{]} with p-value 0.37161673125642786, alpha = 0.310...
+
+F-node ind 200\_IO\_usage\_read \textbar{} {[}{]} with p-value 0.37226549446358487, alpha = 0.310...
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.310...
+
+F-node ind 200\_system\_5min\_load \textbar{} {[}{]} with p-value 0.5187407306274313, alpha = 0.310...
+
+F-node ind 200\_disk\_Iops\_IO\_read \textbar{} {[}{]} with p-value 0.4726100084996509, alpha = 0.310...
+
+rc: {[}\textquotesingle200\_IO\_block\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+·运行内容 (子集 2)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.01
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.01
+
+... (alpha = 0.11 ... 0.51 仍为 ind) ...
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.6100000000000001
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.6100000000000001
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}\textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.017972807573410812, alpha = 0.610...
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle{]} with p-value 0.03263141630126643, alpha = 0.610...
+
+rc: {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+分析说明 (Level-1 筛选表)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1423}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1458}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1433}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1458}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1464}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{子集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{p-value (固定)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Alpha 迭代}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{筛选过程与剪枝分析 (CI Test)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{本轮输出 (rc)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1 (5 节点)} & 200\_IO\_block: \textbf{0.210} & 0.01 → \textbf{0.31...} & alpha 迭代至 0.31...。200\_IO\_block (p=0.210) ≤\textbackslash le≤ 0.31，转为 dep。其他 4 节点 p-value 均 \textgreater{} 0.31。 & {[}\textquotesingle200\_IO\_block\textquotesingle{]} \\
+\textbf{2 (2 节点)} & \begin{minipage}[t]{\linewidth}\raggedright
+...Net\_Out: 0.511\\
+...IO\_write: 0.531\strut
+\end{minipage} & 0.01 → \textbf{0.61...} & \begin{minipage}[t]{\linewidth}\raggedright
+alpha 迭代至 0.61...，两个节点均转为 dep。触发条件检验：\\
+• F-node dep ...Net\_Out \textbar{} {[}\textquotesingle...IO\_write\textquotesingle{]} (p=0.017...)\\
+• F-node dep ...IO\_write \textbar{} {[}\textquotesingle...Net\_Out\textquotesingle{]} (p=0.032...)\\
+\textbf{无剪枝}：两个 p-value 均远小于 alpha (0.61)，证明两者\textbf{无法相互解释}。\strut
+\end{minipage} & {[}\textquotesingle...Net\_Out\textquotesingle, \textquotesingle...IO\_write\textquotesingle{]} \\
+\end{longtable}
+}
+
+·合并 (Merge) - 运行内容 (Level-1 总结)：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Output of individual chunk {[}{[}\textquotesingle200\_IO\_block\textquotesingle{]}, {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}{]}
+
+Total nodes in mi =\textgreater{} 4 \textbar{} {[}\textquotesingle200\_Network\_Traffic\_in\textquotesingle, \textquotesingle200\_IO\_usage\_read\textquotesingle, \textquotesingle200\_system\_5min\_load\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_read\textquotesingle{]}
+
+Candidates for next level: {[}\textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}
+
+Level-1: variables 3 \textbar{} time 0.05788373947143555
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+分析说明：
+
+筛选成果：`Total nodes in mi =\textgreater{} 4`。Level-1 成功消除了 4 个在 Level-0 晋级的候选节点（`...Net\_In`, `...IO\_usage\_read`, `...5min\_load`, `...disk\_Iops\_IO\_read`）。
+
+晋级候选：`Candidates for next level` 确认，Level-1 输出了 3 个最终候选节点。
+
+\textbf{3.阶段 2：终局验证 (Final Level) - 3 候选的最终排序与剪枝}
+
+·终止分层：
+
+算法检查发现，Level-1 的输出 (3) ≤γ (5)。分层学习循环终止。算法现在进入 "Final Level"，对这 3 个最终候选节点执行最严格的 CI 测试。
+
+·终局验证 - 无条件关联性排序:
+
+运行内容：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.001
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.001
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.001
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.101
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.101
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.101
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.201
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.201
+
+F-node ind 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.201
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.30100000000000005
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.301...
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.301...
+
+rc: {[}\textquotesingle200\_IO\_block\textquotesingle{]}
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.401
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.401
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.401
+
+F-node ind 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.501
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.501
+
+F-node ind 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.501
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}{]} with p-value 0.511935906988034, alpha = 0.6010000000000001
+
+F-node dep 200\_IO\_block \textbar{} {[}{]} with p-value 0.21000952354797578, alpha = 0.6010000000000001
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}{]} with p-value 0.5315709171343802, alpha = 0.6010000000000001
+
+rc: {[}\textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+算法通过 α 迭代，确定 3 个候选节点与 F-NODE 关联的``稳定性''，并以此建立排序（p-value 越小，排名越靠前）。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1202}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1208}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1210}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1210}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1190}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{候选节点}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{固定 p-value}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{α=0.201 (ind/dep)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{α=0.301... (ind/dep)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{α=0.601... (ind/dep)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{入选顺序 (rc 列表)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+200\_IO\_block & \textbf{0.210...} & ind & \textbf{dep} & \textbf{dep} & \textbf{1} \\
+...Net\_Out & \textbf{0.511...} & ind & ind & \textbf{dep} & \textbf{2} \\
+...IO\_write & \textbf{0.531...} & ind & ind & \textbf{dep} & \textbf{3} \\
+\end{longtable}
+}
+
+·终局验证 - 条件检验与最终剪枝：
+
+运行内容：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+F-node dep 200\_IO\_block \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle{]} with p-value 0.0631413342013592, alpha = 0.6010000000000001
+
+F-node dep 200\_IO\_block \textbar{} {[}\textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.08529671139199438, alpha = 0.6010000000000001
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}\textquotesingle200\_IO\_block\textquotesingle{]} with p-value 0.37975953932780665, alpha = 0.6010000000000001
+
+F-node dep 200\_disk\_Iops\_IO\_write \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle{]} with p-value 0.03263141630126643, alpha = 0.6010000000000001
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}\textquotesingle200\_IO\_block\textquotesingle{]} with p-value 0.2810159137053893, alpha = 0.6010000000000001
+
+F-node dep 200\_Network\_Traffic\_out \textbar{} {[}\textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.017972807573410812, alpha = 0.6010000000000001
+
+F-node dep 200\_IO\_block \textbar{} {[}\textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with p-value 0.024645768875688754, alpha = 0.6010000000000001
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+这是最关键的剪枝环节。在 alpha=0.601... 时，所有 3 个节点都被视为 F-NODE 的邻居。算法执行最终的交叉条件检验。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1220}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1204}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1201}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1190}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1206}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{检验的边}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{条件集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{p-value}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{alpha}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{结果}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{结论 (保留/剪枝)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+F-node → ...Net\_Out & {[}\textquotesingle...IO\_write\textquotesingle{]} & 0.017... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，Net\_Out 无法被 IO\_write 解释。 \\
+F-node → ...Net\_Out & {[}\textquotesingle...IO\_block\textquotesingle{]} & 0.281... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，Net\_Out 无法被 IO\_block 解释。 \\
+F-node → ...IO\_write & {[}\textquotesingle...IO\_block\textquotesingle{]} & 0.379... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，IO\_write 无法被 IO\_block 解释。 \\
+F-node → ...IO\_write & {[}\textquotesingle...Net\_Out\textquotesingle{]} & 0.032... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，IO\_write 无法被 Net\_Out 解释。 \\
+F-node → ...IO\_block & {[}\textquotesingle...Net\_Out\textquotesingle{]} & 0.063... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，IO\_block 无法被 Net\_Out 解释。 \\
+F-node → ...IO\_block & {[}\textquotesingle...IO\_write\textquotesingle{]} & 0.085... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，IO\_block 无法被 IO\_write 解释。 \\
+F-node → ...IO\_block & {[}\textquotesingle...Net\_Out\textquotesingle, \textquotesingle...IO\_write\textquotesingle{]} & 0.0246... & 0.601... & \textbf{dep} & \textbf{保留}。p-value \textless{} alpha，IO\_block \textbf{无法}被 Net\_Out 和 IO\_write \textbf{联合解释}。 \\
+\end{longtable}
+}
+
+·最终执行结果：
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 0\tabcolsep) * \real{0.7215}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Top 5 took 0.2771 and potential root causes are {[}\textquotesingle200\_IO\_block\textquotesingle, \textquotesingle200\_Network\_Traffic\_out\textquotesingle, \textquotesingle200\_disk\_Iops\_IO\_write\textquotesingle{]} with 251 tests
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+}
+
+RCD 在 0.2771 秒内，仅用 251 次 CI 测试，完成了全部 23个指标的根因定位，并且成功锁定IO阻塞为根因。
+
+\subsection{后续研究总体路线图}\label{ux540eux7eedux7814ux7a76ux603bux4f53ux8defux7ebfux56fe}
+
+\includegraphics[width=7.18068in,height=5.90719in]{media/image5.jpeg}
+
+\end{document}

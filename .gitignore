@@ -81,5 +81,6 @@ uv.lock
 *.synctex.gz
 *.xdv
 *.pdf
-# Keep source .tex files
+# Keep source .tex files and important PDFs in latex directory
 !latex/*.tex
+!latex/*.pdf

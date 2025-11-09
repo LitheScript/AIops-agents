@@ -1,0 +1,22 @@
+graph TD
+    subgraph Phase["AI驱动的根因分析Agent：阶段性演进路线图"]
+        A["阶段1: 快速启动 - 基础ReAct智能体"] --> B["阶段2: 鲁棒工具设计 - AI友好原语"]
+        B --> C["阶段3: 专家知识集成 - RAG与上下文"]
+        C --> D["阶段4: 高级推理与验证 - 智能体大脑增强"]
+        D --> E["阶段5: 扩展与专业化 - 多智能体Sherlock集群"]
+        E --> F["阶段6: 生产就绪 - RCA报告与反馈循环"]
+
+        style A fill:#4CAF50,stroke:#388E3C,stroke-width:2px,color:#fff
+        style B fill:#FFC107,stroke:#FFA000,stroke-width:2px,color:#333
+        style C fill:#2196F3,stroke:#1976D2,stroke-width:2px,color:#fff
+        style D fill:#9C27B0,stroke:#7B1FA2,stroke-width:2px,color:#fff
+        style E fill:#00BCD4,stroke:#0097A7,stroke-width:2px,color:#fff
+        style F fill:#E91E63,stroke:#C2185B,stroke-width:2px,color:#fff
+
+        A -->|封装现有MCP工具| B
+        B -->|工具重构与新增| C
+        C -->|知识库构建与集成| D
+        D -->|推理能力增强| E
+        E -->|架构扩展与专业化| F
+        F -->|结构化输出与自学习| Feedback["反馈到知识库，实现持续改进"]
+    end
