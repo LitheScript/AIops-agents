@@ -1,0 +1,237 @@
+\documentclass[11pt, a4paper]{article}
+% 中文支持：使用ctex包配合xelatex编译器
+% 编译命令：xelatex readme.tex 或 latexmk -xelatex readme.tex
+% 注意：必须使用xelatex编译器，不能使用pdflatex
+% 使用ctex的自动字体配置，让它自动选择合适的系统字体
+\usepackage[UTF8, scheme=plain, fontset=mac]{ctex}  % 使用mac字体集，自动选择macOS系统字体
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+\geometry{a4paper, total={170mm,257mm}, left=20mm, top=20mm}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float} % For [H] placement of figures
+
+% Customization for Mermaid-like code block
+\lstdefinestyle{mermaid}{
+    language=bash, % Use a generic language, actual rendering is external
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    captionpos=b,
+    numbers=none,
+    commentstyle=\color{gray},
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    identifierstyle=\color{black},
+    showstringspaces=false,
+    % frame=single, % Add a frame around the code block if desired
+    xleftmargin=1em,
+    xrightmargin=1em,
+    aboveskip=0.5em,
+    belowskip=0.5em
+}
+
+\title{研究路线设计：AIOps根因定位智能体实现方案}
+\author{根据用户文档实现}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\thispagestyle{empty}
+\newpage
+
+\section{引言}
+本研究路线设计旨在阐述如何将现有基于Prometheus的MCP工具集，逐步演进为一个功能完备、智能高效的AIOps根因定位（RCA）智能体。方案将围绕大型语言模型（LLM）Agent技术，特别是ReAct框架及更高级的Reflexion、Flow-of-Action等概念，构建一个从数据收集到自主诊断的智能系统。最终目标是实现一个鲁棒、可扩展的多智能体架构，能够提供结构化的RCA报告并支持持续学习。
+
+\section{核心架构与阶段划分}
+本研究将RCA智能体的实现分为六个核心阶段，每个阶段在前一个阶段的基础上进行迭代和增强，以逐步提升智能体的能力和鲁棒性。
+
+\textbf{核心架构示意图（高层）：}
+\textit{LLM Agent（ReAct/Reflexion） $\Leftrightarrow$ Tools (MCP) $\Leftrightarrow$ Observability Data (Prometheus, Loki)}
+\textit{LLM Agent $\Leftrightarrow$ RAG Knowledge Base (Historical RCA, SOPs, Docs)}
+
+\section{研究阶段与实现细节}
+
+\subsection{阶段1：快速启动 - 基础ReAct智能体实现}
+\textbf{目标：} 实现一个最小可行产品（MVP），使LLM能够调用现有MCP工具。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{工具封装：}
+    \begin{itemize}
+        \item 使用\texttt{langchain.tools.tool}装饰器，将现有的\texttt{mcp\_tool\_library}中的Prometheus查询、Top-K/事件相关指标选择（初步封装）、时间序列数据拉取功能封装为独立的、带有清晰\texttt{description}的LangChain工具。
+        \item \texttt{get\_prometheus\_metrics\_list}：获取指标列表。
+        \item \texttt{select\_topk\_and\_event\_related\_metrics}：选择相关指标。
+        \item \texttt{get\_prometheus\_timeseries\_data}：拉取时间序列数据。
+    \end{itemize}
+    \item \textbf{ReAct循环构建：}
+    \begin{itemize}
+        \item 使用\texttt{LangGraph}构建一个基础的ReAct Agent循环。
+        \item 定义\texttt{call\_model}节点：LLM负责推理（Thought）和决定行动（Action）。
+        \item 定义\texttt{call\_tools}节点：执行LLM选择的工具，并返回观察结果（Observation）。
+        \item 定义状态管理：将每次的Thought、Action、Observation维护在图的状态中。
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 一个能通过自然语言调用Prometheus工具并获取数据的基本智能体。
+
+\subsection{阶段2：鲁棒工具设计 - AI友好原语}
+\textbf{目标：} 重构现有MCP工具，使其更加原子化、AI友好，并增强诊断能力。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{重构\texttt{get\_prometheus\_metrics\_list}：}
+    \begin{itemize}
+        \item 废弃直接返回所有指标的工具。
+        \item \textbf{实现\texttt{find\_relevant\_metrics(query: str)}：}
+        \begin{itemize}
+            \item 建立Prometheus指标名称及其\texttt{HELP}描述的离线索引。
+            \item 使用向量数据库存储这些信息，支持语义搜索。
+            \item 此工具将根据自然语言查询执行向量搜索，返回相关的指标名称。
+        \end{itemize}
+    \end{itemize}
+    \item \textbf{重构\texttt{select\_topk\_and\_event\_related\_metrics}：}
+    \begin{itemize}
+        \item 废弃此复合工具。
+        \item \textbf{实现\texttt{find\_correlated\_metrics(base\_metric: str, timerange: tuple[str, str], top\_n: int = 5)}：}
+        \begin{itemize}
+            \item 内部逻辑实现如\texttt{CoFlux} [16] 算法思想：获取基准指标和嫌疑指标时间序列数据，计算其波动序列间的互相关性，返回相关性最高的指标。
+        \end{itemize}
+    \end{itemize}
+    \item \textbf{新增基础工具：}
+    \begin{itemize}
+        \item \textbf{\texttt{detect\_anomalies\_in\_metrics(metrics: list, timerange: tuple[str, str])}：} 接收指标列表和时间范围，调用异常检测算法（如RCF、Prophet）识别并报告异常。
+        \item \textbf{\texttt{get\_service\_dependencies(service\_name: str)}：} 查询服务发现系统或CMDB，获取服务的上下游依赖关系图。
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 智能体拥有更精细、更强大的数据分析和系统结构感知工具集。
+
+\subsection{阶段3：专家知识集成 - RAG与上下文}
+\textbf{目标：} 为智能体注入专家知识和历史经验，弥补LLM在因果性推理上的不足。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{实现\texttt{query\_aiops\_knowledge\_base(query: str, filters: dict = None) -> str}工具。}
+    \item \textbf{知识库构建与索引：}
+    \begin{itemize}
+        \item \textbf{历史事件报告和RCA文档：}
+        \begin{itemize}
+            \item 加载（\texttt{DocumentLoaders}）Jira、ServiceNow或Markdown格式的历史事件报告。
+            \item 使用混合索引策略：将文本部分嵌入向量存储进行语义搜索；提取元数据（如\texttt{service\_affected}, \texttt{incident\_start\_time}）进行过滤。
+            \item 构建自查询检索器，支持语义查询和元数据过滤。
+        \end{itemize}
+        \item \textbf{技术文档（Runbooks和故障排除指南）：}
+        \begin{itemize}
+            \item 加载PDF、Markdown格式的文档。
+            \item Markdown使用\texttt{MarkdownHeaderTextSplitter}进行分块。
+            \item PDF使用\texttt{unstructured}或\texttt{LlamaParse}进行多模态分割。
+        \end{itemize}
+        \item \textbf{多模态RAG（可选，高级）：}
+        \begin{itemize}
+            \item 实施多向量检索器，处理表格和架构图。将表格/图像发送给多模态LLM进行总结，索引总结文本，并链接回原始数据。
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 智能体能够检索和利用历史RCA、SOPs、系统文档等，辅助诊断。
+
+\subsection{阶段4：高级推理与验证 - 智能体“大脑”增强}
+\textbf{目标：} 提升智能体的推理深度、鲁棒性和自我纠正能力，使其更像SRE专家。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{SRE系统提示（System Prompt）设计：}
+    \begin{itemize}
+        \item 明确角色设定、诊断方法论（观察-假设-计划-行动-反思）、约束（禁止猜测、因果性证据）、反偏见指令。
+    \end{itemize}
+    \item \textbf{实现Reflexion循环：}
+    \begin{itemize}
+        \item 在\texttt{LangGraph}中添加\texttt{reflect}节点，在\texttt{Observation}之后进行自我评估和计划改进。
+        \item \texttt{reflect}节点调用LLM，根据任务、前一步行动和观察结果，生成改进的新计划。
+    \end{itemize}
+    \item \textbf{导入轨迹自洽性（TSC）机制：}
+    \begin{itemize}
+        \item 借鉴\texttt{RCAgent}思想，并行运行智能体推理轨迹N次（例如5次，设置\texttt{temperature > 0}）。
+        \item 对N个轨迹的结论进行聚合，基于共识机制得出更鲁棒的根因结论及置信度。
+    \end{itemize}
+    \item \textbf{注入Flow-of-Action (FoA) 与SOP指导：}
+    \begin{itemize}
+        \item 强制智能体在调查初期调用\texttt{query\_aiops\_knowledge\_base}来查找相关SOP。
+        \item LLM的推理应在检索到的SOP（例如：“步骤1：检查A；步骤2：检查B”）指导下进行，减少幻觉。
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 智能体能够进行多轮、有策略的推理，并具有一定的自我纠正和鲁棒性。
+
+\subsection{阶段5：扩展与专业化 - 多智能体“Sherlock”集群}
+\textbf{目标：} 解决单一智能体工具过载问题，实现领域专业化和系统级扩展。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{MCP服务器概念实现：}
+    \begin{itemize}
+        \item 将现有MCP工具演进为独立的API服务，即\texttt{Prometheus-MCP-Server}。
+        \item 预留接口以支持未来\texttt{Kubernetes-MCP-Server}, \texttt{Loki-MCP-Server}, \texttt{DynamoDB-MCP-Server}等。
+    \end{itemize}
+    \item \textbf{构建多智能体“Sherlock”架构：}
+    \begin{itemize}
+        \item \textbf{OrchestratorAgent（编排智能体）：} 作为“总包商”，接收警报，评估，并将任务路由给专业智能体。
+        \item \textbf{ObservabilityAgent（可观测性智能体）：} 专注于指标和日志分析，工具集限于调用\texttt{Prometheus-MCP-Server}和\texttt{Loki-MCP-Server}。
+        \item \textbf{DiagnosticAgent（诊断智能体）：} 专注于基础设施（K8s）和配置分析，工具集限于调用\texttt{Kubernetes-MCP-Server}。
+        \item \textbf{PersistenceAgent（持久化智能体）：} 专注于数据库和存储分析，工具集限于调用\texttt{DynamoDB/SQL-MCP-Server}。
+        \item \textbf{KnowledgeAgent（知识智能体）：} 专注于专家知识检索，工具集限于调用RAG工具。
+        \item 实现智能体间的协作与任务移交机制。
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 一个模块化、可扩展的智能体集群，能够协同完成复杂的RCA任务。
+
+\subsection{阶段6：生产就绪 - RCA报告与反馈循环}
+\textbf{目标：} 确保最终RCA输出的可靠性、结构化，并建立自我完善的机制。
+\textbf{实现内容：}
+\begin{enumerate}
+    \item \textbf{Pydantic强制结构化输出：}
+    \begin{itemize}
+        \item 定义一个\texttt{RootCauseReport}的Pydantic模型，包含\texttt{incident\_id}、\texttt{primary\_root\_cause}、\texttt{confidence\_score}、\texttt{summary}、\texttt{supporting\_evidence}、\texttt{recommended\_actions}等字段。
+        \item \texttt{OrchestratorAgent}的最终输出必须使用\texttt{with\_structured\_output(RootCauseReport)}来强制生成结构化、可验证的JSON报告。
+    \end{itemize}
+    \item \textbf{自我完善的反馈循环：}
+    \begin{itemize}
+        \item 当RCA报告被人工验证为正确后，自动将该报告（特别是\texttt{primary\_root\_cause}、\texttt{supporting\_evidence}和\texttt{recommended\_actions}）作为新的历史事件和RCA文档，摄取并索引到RAG知识库中。
+    \end{itemize}
+\end{enumerate}
+\textbf{预期成果：} 智能体能够生成高质量、可信赖的RCA报告，并实现自我学习和迭代优化。
+
+\section{技术路线图 (Mermaid)}
+以下是基于上述研究路线设计的Mermaid格式技术路线图。
+
+\begin{figure}[H]
+    \centering
+    \begin{lstlisting}[style=mermaid, caption={AIOps根因定位智能体技术路线图}]
+graph TD
+    subgraph "AI驱动的根因分析Agent：阶段性演进路线图"
+        A[阶段1: 快速启动 - 基础ReAct智能体] --> B[阶段2: 鲁棒工具设计 - AI友好原语]
+        B --> C[阶段3: 专家知识集成 - RAG与上下文]
+        C --> D[阶段4: 高级推理与验证 - 智能体“大脑”增强]
+        D --> E[阶段5: 扩展与专业化 - 多智能体“Sherlock”集群]
+        E --> F[阶段6: 生产就绪 - RCA报告与反馈循环]
+
+        style A fill:#4CAF50,stroke:#388E3C,stroke-width:2px,color:#fff
+        style B fill:#FFC107,stroke:#FFA000,stroke-width:2px,color:#333
+        style C fill:#2196F3,stroke:#1976D2,stroke-width:2px,color:#fff
+        style D fill:#9C27B0,stroke:#7B1FA2,stroke-width:2px,color:#fff
+        style E fill:#00BCD4,stroke:#0097A7,stroke-width:2px,color:#fff
+        style F fill:#E91E63,stroke:#C2185B,stroke-width:2px,color:#fff
+
+        %% Arrows indicating dependencies/flow
+        A -- 封装现有MCP工具 --> B
+        B -- 工具重构与新增 --> C
+        C -- 知识库构建与集成 --> D
+        D -- 推理能力增强 --> E
+        E -- 架构扩展与专业化 --> F
+        F -- 结构化输出与自学习 --> A_feedback[反馈到知识库，实现持续改进]
+    end
+\end{lstlisting}
+    \caption{AIOps根因定位智能体技术路线图}
+    \label{fig:roadmap}
+\end{figure}
+
+\end{document}

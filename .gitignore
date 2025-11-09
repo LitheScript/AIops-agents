@@ -70,3 +70,16 @@ dmypy.json
 # UV virtual environment
 .venv/
 uv.lock
+
+# LaTeX temporary files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.xdv
+*.pdf
+# Keep source .tex files
+!latex/*.tex
