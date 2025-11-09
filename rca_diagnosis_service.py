@@ -15,12 +15,10 @@ if llm_metrics_path.exists() and str(llm_metrics_path) not in sys.path:
     sys.path.insert(0, str(llm_metrics_path))
 
 from mcp_tools.config import Settings
-from mcp_tools.tools import (
-    handle_select_metrics,
-    handle_query_metric_data,
-    handle_detect_anomalies,
-    handle_get_metrics_list,
-)
+from agents.metric_selection import MetricSelectionAgent
+from agents.anomaly_detection import AnomalyDetectionAgent
+from mcp_tools.prometheus.query import query_metric_data
+from mcp_tools.tools import handle_get_metrics_list
 from agents.part6_structured_output.report import RootCauseReport, SupportingEvidence
 
 
@@ -40,6 +38,9 @@ class RCADiagnosisService:
     def __init__(self, settings: Settings):
         self.settings = settings
         self.trajectory = []  # 记录诊断轨迹
+        # 创建Agent实例（复用）
+        self.metric_agent = MetricSelectionAgent(settings)
+        self.anomaly_agent = AnomalyDetectionAgent(settings)
         
     def diagnose(self, incident_description: str, incident_id: str = None) -> RootCauseReport:
         """
@@ -69,14 +70,10 @@ class RCADiagnosisService:
         self._log_step("指标选择", {"description": incident_description})
         
         try:
-            select_result = handle_select_metrics(
-                self.settings,
-                {
-                    "question": incident_description,
-                    "top_k": 10,  # 选择更多指标进行深入分析
-                    "candidates": 200,
-                },
-                None
+            select_result = self.metric_agent.select_relevant_metrics(
+                question=incident_description,
+                top_k=10,  # 选择更多指标进行深入分析
+                candidates=200,
             )
             
             selected_metrics = select_result.get("selected_metrics", [])
@@ -108,14 +105,12 @@ class RCADiagnosisService:
                 end_time = time.time()
                 start_time = end_time - 3600  # 最近1小时
                 
-                query_result = handle_query_metric_data(
-                    self.settings,
-                    {
-                        "query": metric.get("query_example") or metric_name,
-                        "start": start_time,
-                        "end": end_time,
-                        "step": "30s",
-                    }
+                query_result = query_metric_data(
+                    settings=self.settings,
+                    query=metric.get("query_example") or metric_name,
+                    start=start_time,
+                    end=end_time,
+                    step="30s",
                 )
                 
                 if query_result.get("result"):
@@ -142,14 +137,12 @@ class RCADiagnosisService:
         # 步骤3: 异常检测
         print(f"\n[步骤3/6] 执行异常检测...")
         try:
-            anomaly_result = handle_detect_anomalies(
-                self.settings,
-                {
-                    "question": incident_description,
-                    "top_k": 5,
-                    "time_description": "1小时前",
-                    "step": "30s",
-                }
+            anomaly_result = self.anomaly_agent.detect_anomalies(
+                question=incident_description,
+                top_k=5,
+                time_description="1小时前",
+                step="30s",
+                detector_method="mad",
             )
             
             for item in anomaly_result.get("items", []):

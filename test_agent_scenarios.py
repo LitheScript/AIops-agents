@@ -29,7 +29,7 @@ print("=" * 70)
 
 try:
     from mcp_tools.config import Settings
-    from mcp_tools.tools import handle_select_metrics
+    from agents.metric_selection import MetricSelectionAgent
     
     settings = Settings(
         prometheus_endpoint=os.environ["PROMETHEUS_ENDPOINT"],
@@ -38,40 +38,37 @@ try:
         siliconflow_model=os.environ["SILICONFLOW_MODEL"],
     )
     
-    # 模拟一个真实的故障场景
-    incident = "API服务响应时间从平均100ms突然飙升到2秒，同时错误率从0.1%增加到5%"
+    # 创建指标选择Agent
+    metric_agent = MetricSelectionAgent(settings)
     
-    # 使用北京时间10月22日6点到8点的时间段
-    # 转换为时间戳
-    from datetime import datetime
-    try:
-        import pytz
-        tz = pytz.timezone('Asia/Shanghai')
-        start_time = tz.localize(datetime(2024, 10, 22, 6, 0, 0))
-        end_time = tz.localize(datetime(2024, 10, 22, 8, 0, 0))
-        start_timestamp = start_time.timestamp()
-        end_timestamp = end_time.timestamp()
-        time_description = "10月22日早上6点到8点"
-    except ImportError:
-        # 如果没有pytz，使用UTC时间
-        start_timestamp = 1729555200  # 2024-10-22 06:00:00 UTC+8
-        end_timestamp = 1729562400    # 2024-10-22 08:00:00 UTC+8
-        time_description = "10月22日早上6点到8点"
+    # 模拟一个真实的故障场景，包含时间信息
+    incident = "API服务在10月22日早上6点到8点期间，响应时间从平均100ms突然飙升到2秒，同时错误率从0.1%增加到5%"
     
     print(f"\n📋 故障描述: {incident}")
-    print(f"⏰ 时间范围: {time_description} (北京时间)")
-    print(f"   开始时间: {datetime.fromtimestamp(start_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"   结束时间: {datetime.fromtimestamp(end_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
     print("\n🔍 智能体正在分析...")
     
-    result = handle_select_metrics(
-        settings,
-        {
-            "question": incident,
-            "top_k": 5,
-            "candidates": 200,
-        },
-        None
+    # 从描述中提取时间信息
+    from mcp_tools.time_parser import extract_time_from_description
+    from datetime import datetime
+    
+    extracted_time = extract_time_from_description(incident, tz_name="Asia/Shanghai")
+    if extracted_time:
+        start_timestamp, end_timestamp = extracted_time
+        time_description = "从描述中提取"
+        print(f"⏰ 从描述中提取的时间范围:")
+        print(f"   开始时间: {datetime.fromtimestamp(start_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"   结束时间: {datetime.fromtimestamp(end_timestamp).strftime('%Y-%m-%d %H:%M:%S')}")
+    else:
+        print("⚠️  未能从描述中提取时间信息，将使用默认时间范围")
+        import time
+        end_timestamp = time.time()
+        start_timestamp = end_timestamp - 600  # 默认最近10分钟
+        time_description = "最近10分钟"
+    
+    result = metric_agent.select_relevant_metrics(
+        question=incident,
+        top_k=5,
+        candidates=200,
     )
     
     print(f"\n✅ 分析完成！")
@@ -101,7 +98,7 @@ print("测试2: 查询具体指标的时间序列数据")
 print("=" * 70)
 
 try:
-    from mcp_tools.tools import handle_query_metric_data
+    from mcp_tools.prometheus.query import query_metric_data
     import time
     
     # 查询一个选中的指标
@@ -111,16 +108,15 @@ try:
         
         print(f"\n📊 查询指标: {test_metric.get('metric_name')}")
         print(f"   PromQL: {promql}")
-        print(f"   时间范围: {time_description} (北京时间)")
+        if extracted_time:
+            print(f"   时间范围: 从描述中提取 (北京时间)")
         
-        query_result = handle_query_metric_data(
-            settings,
-            {
-                "query": promql if '{' in promql else test_metric.get('metric_name'),
-                "start": start_timestamp,
-                "end": end_timestamp,
-                "step": "30s",
-            }
+        query_result = query_metric_data(
+            settings=settings,
+            query=promql if '{' in promql else test_metric.get('metric_name'),
+            start=start_timestamp if extracted_time else None,
+            end=end_timestamp if extracted_time else None,
+            step="30s",
         )
         
         print(f"\n✅ 查询成功！")
@@ -144,19 +140,21 @@ print("测试3: 异常检测")
 print("=" * 70)
 
 try:
-    from mcp_tools.tools import handle_detect_anomalies
+    from agents.anomaly_detection import AnomalyDetectionAgent
+    
+    # 创建异常检测Agent
+    anomaly_agent = AnomalyDetectionAgent(settings)
     
     print(f"\n🔍 检测异常指标...")
+    print(f"   问题描述: {incident}")
+    if extracted_time:
+        print(f"   时间范围: 将从描述中自动提取")
     
-    anomaly_result = handle_detect_anomalies(
-        settings,
-        {
-            "question": incident,
-            "top_k": 3,
-            "start": start_timestamp,
-            "end": end_timestamp,
-            "step": "30s",
-        }
+    anomaly_result = anomaly_agent.detect_anomalies(
+        question=incident,  # 包含时间信息的完整描述
+        top_k=3,
+        step="30s",
+        detector_method="mad",  # 使用传统算法
     )
     
     print(f"\n✅ 异常检测完成！")

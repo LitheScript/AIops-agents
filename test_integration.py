@@ -115,7 +115,7 @@ print("\n" + "=" * 70)
 print("Test 4: Select Metrics using LLM")
 print("=" * 70)
 try:
-    from mcp_tools.tools import handle_select_metrics
+    from agents.metric_selection import MetricSelectionAgent
     
     settings = Settings(
         prometheus_endpoint=prometheus_endpoint,
@@ -125,18 +125,17 @@ try:
         cache_ttl_hours=24,
     )
     
+    # 创建指标选择Agent
+    metric_agent = MetricSelectionAgent(settings)
+    
     question = "payment服务延迟飙升，请分析根因"
     print(f"   Question: {question}")
-    print("   Calling handle_select_metrics...")
+    print("   Calling MetricSelectionAgent.select_relevant_metrics...")
     
-    result = handle_select_metrics(
-        settings,
-        {
-            "question": question,
-            "top_k": 5,
-            "candidates": 200,
-        },
-        None
+    result = metric_agent.select_relevant_metrics(
+        question=question,
+        top_k=5,
+        candidates=200,
     )
     
     print(f"\n✅ Success!")
@@ -166,7 +165,7 @@ print("\n" + "=" * 70)
 print("Test 5: Query Metric Data")
 print("=" * 70)
 try:
-    from mcp_tools.tools import handle_query_metric_data
+    from mcp_tools.prometheus.query import query_metric_data
     import time
     
     settings = Settings(prometheus_endpoint=prometheus_endpoint)
@@ -179,14 +178,12 @@ try:
     print(f"   Query: {test_query}")
     print(f"   Time range: {start_time} to {end_time}")
     
-    result = handle_query_metric_data(
-        settings,
-        {
-            "query": test_query,
-            "start": start_time,
-            "end": end_time,
-            "step": "15s",
-        }
+    result = query_metric_data(
+        settings=settings,
+        query=test_query,
+        start=start_time,
+        end=end_time,
+        step="15s",
     )
     
     print(f"\n✅ Success!")

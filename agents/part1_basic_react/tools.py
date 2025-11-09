@@ -4,9 +4,6 @@ from typing import List, Dict, Any, Optional
 from .config import Settings
 from .tools import (
     handle_get_metrics_list,
-    handle_select_metrics,
-    handle_query_metric_data,
-    handle_detect_anomalies,
     handle_list_label_values,
     handle_list_active_series,
 )
@@ -78,14 +75,22 @@ def select_topk_and_event_related_metrics(
     if _settings is None:
         raise RuntimeError("Tools not initialized. Call initialize_tools() first.")
     
-    payload = {
-        "question": event_description,
-        "top_k": top_k,
-        "candidates": candidates,
-        "label_overrides": label_overrides,
-    }
-    result = handle_select_metrics(_settings, payload, None)
-    return result["selected_metrics"]
+    # 使用新的Agent架构
+    try:
+        from agents.metric_selection import MetricSelectionAgent
+        agent = MetricSelectionAgent(_settings)
+        result = agent.select_relevant_metrics(
+            question=event_description,
+            top_k=top_k,
+            candidates=candidates,
+            label_overrides=label_overrides,
+        )
+        return result.get("selected_metrics", [])
+    except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"使用MetricSelectionAgent失败: {e}")
+        raise RuntimeError(f"指标选择失败: {e}") from e
 
 
 @tool
@@ -123,14 +128,23 @@ def get_prometheus_timeseries_data(
         from datetime import datetime
         end = datetime.fromisoformat(end_time_iso.replace('Z', '+00:00')).timestamp()
     
-    payload = {
-        "query": metric_name,
-        "start": start,
-        "end": end,
-        "step": step,
-        "time_description": time_description,
-    }
-    return handle_query_metric_data(_settings, payload)
+    # 使用MCP工具层查询数据
+    from mcp_tools.prometheus.query import query_metric_data
+    
+    # 构建PromQL查询
+    promql = metric_name
+    if '{' not in promql:
+        promql = f'{{__name__="{metric_name}"}}'
+    
+    result = query_metric_data(
+        settings=_settings,
+        query=promql,
+        start=start,
+        end=end,
+        time_description=time_description,
+        step=step,
+    )
+    return result
 
 
 @tool
@@ -140,11 +154,12 @@ def detect_anomalies_in_metrics(
     time_description: Optional[str] = None,
     start: Optional[float] = None,
     end: Optional[float] = None,
-    step: str = "60s"
+    step: str = "60s",
+    detector_method: str = "mad",
 ) -> List[Dict[str, Any]]:
     """
     接受一个指标列表或问题描述，并返回在给定时间范围内哪些指标表现出异常行为。
-    使用MAD（中位数绝对偏差）算法检测异常。
+    使用传统时序异常检测算法（MAD、Z-Score等）检测异常，不使用LLM。
     
     Args:
         question: 问题描述，用于选择相关指标
@@ -153,6 +168,7 @@ def detect_anomalies_in_metrics(
         start: 开始时间戳
         end: 结束时间戳
         step: 查询步长
+        detector_method: 异常检测算法（"mad", "zscore", "isolation_forest", "dbscan", "lstm"）
     
     Returns:
         异常检测结果列表，每个包含 metric_name, query, anomalies, summary
@@ -160,16 +176,26 @@ def detect_anomalies_in_metrics(
     if _settings is None:
         raise RuntimeError("Tools not initialized. Call initialize_tools() first.")
     
-    payload = {
-        "question": question,
-        "top_k": top_k,
-        "time_description": time_description,
-        "start": start,
-        "end": end,
-        "step": step,
-    }
-    result = handle_detect_anomalies(_settings, payload)
-    return result["items"]
+    # 使用新的Agent架构
+    try:
+        from agents.anomaly_detection import AnomalyDetectionAgent
+        agent = AnomalyDetectionAgent(_settings)
+        result = agent.detect_anomalies(
+            question=question,
+            top_k=top_k,
+            time_description=time_description,
+            start=start,
+            end=end,
+            step=step,
+            detector_method=detector_method,
+            detector_params={},
+        )
+        return result.get("items", [])
+    except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"使用AnomalyDetectionAgent失败: {e}")
+        raise RuntimeError(f"异常检测失败: {e}") from e
 
 
 @tool
